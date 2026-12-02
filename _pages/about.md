@@ -20,8 +20,8 @@ latest_posts:
 ---
 
 <br>
-I am a researcher in mathematical physics. I completed my PhD at <a href='https://physics.ucdavis.edu/'>UC Davis</a> in 2025 under the supervision of Prof. <a href='https://www.math.ucdavis.edu/people/general-profile?fac_id=wally'>Andrew Waldron</a> in the <a href='https://qmap.ucdavis.edu'>QMAP</a> group. My research is in quantization of manifolds with a focus on associated geometric structures.
+I am a researcher in mathematical physics. I completed my PhD at <a href='https://physics.ucdavis.edu/'>UC Davis</a> in 2025 under the supervision of Prof. <a href='https://www.math.ucdavis.edu/people/general-profile?fac_id=wally'>Andrew Waldron</a> in the <a href='https://qmap.ucdavis.edu'>QMAP</a> group.
 
-I am particularly interested in odd dimensional manifolds that model phasespacetime. Quantization is the data of a flat connection on a Hilbert bundle over the manifold. Quantum dynamics or Schrodinger equation is a parallel transport problem for vectors in the Hilbert space with respect to the flat connection. See <a href='https://projecteuclid.org/journals/journal-of-differential-geometry/volume-40/issue-2/A-simple-geometrical-construction-of-deformation-quantization/10.4310/jdg/1214455536.full'>here</a> and <a href='https://arxiv.org/abs/1709.04557'>here</a> for more on this beautiful geometric picture!
+My research is in quantization of manifolds and supermanifolds with a focus on associated geometric structures. I am also working on connections between supermeasurement theory and SIC POVMs.
 
 You can see my cv [here]({{ site.url }}/assets/pdf/SubhoCV.pdf).

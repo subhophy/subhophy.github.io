@@ -7,7 +7,7 @@ nav: true
 nav_order: 2
 ---
 
-At UC Davis I taught large undergraduate (100–300 students per class) and graduate physics courses, both as an instructor of record/associate instructor (AI) and as a teaching assistant (TA). My responsibilities included preparing lecture materials, conducting classes, and writing and administering exams.
+I have taught the following physics courses at UC Davis as an associate instructor (AI) and as a teaching assistant (TA).
 
 ### Associate instructor
 
