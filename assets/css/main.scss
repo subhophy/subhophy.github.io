@@ -95,7 +95,7 @@
   }
 
   .profile img {
-    aspect-ratio: 1.09;
+    aspect-ratio: 1.01;
     object-fit: cover;
     object-position: center;
   }
@@ -147,4 +147,29 @@ footer.sticky-bottom {
     transform: translateX(-50%);
     background: linear-gradient(to right, transparent, var(--global-divider-color) 30%, var(--global-divider-color) 70%, transparent);
   }
+}
+
+// Slightly heavier text: Roboto Regular (400) instead of the template's Light
+// (300) for body text and headings.
+body,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-weight: 400;
+}
+
+// Bold text one step above that (Medium), rather than jumping to 700.
+strong,
+b {
+  font-weight: 500;
+}
+
+// The template's relative "bolder" items (publication titles, active menu item)
+// would otherwise jump to 700 from the 400 base; keep them at Medium too.
+.publications ol.bibliography li .title,
+.navbar.navbar-light .navbar-nav .nav-item.active > .nav-link {
+  font-weight: 500;
 }
