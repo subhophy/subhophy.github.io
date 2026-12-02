@@ -45,13 +45,20 @@
 }
 
 // Old site: 37% wide on phones (template default is 100%); 30% on wider screens is the template default.
+// The photo comes before the name heading (see _layouts/about.liquid), so it sits beside the name.
 .profile {
-  margin-top: 28px;
+  margin-top: 0;
 }
 
 @media (max-width: 575.98px) {
   .profile {
     width: 37%;
+  }
+
+  // Scale the about-page name on narrow phones so "Subhobrata" always fits beside
+  // the 37% photo instead of dropping below it (40px from ~400px wide upwards).
+  .post:has(> .profile) .post-title {
+    font-size: min(40px, calc(12.2vw - 8.5px));
   }
 }
 
@@ -76,13 +83,15 @@
   }
 }
 
-// Larger about-page photo: 44% wide, top aligned with the name heading, cropped
+// Larger about-page photo: 44% wide, top level with the name heading, cropped
 // slightly (object-fit) so it is as tall as the heading plus the text beside it.
-// From 768px only: below that the name heading would run under the photo.
+// From 768px; narrower screens keep the smaller photo beside the name.
 @media (min-width: 768px) {
   .profile.float-right {
     width: 44%;
-    margin-top: -64px; // pull up from the article top to the heading top
+    // Let the one-line name (48px line) run past the photo's left margin instead of
+    // wrapping; text below the name wraps around the photo as usual.
+    shape-outside: inset(48px 0 0 0);
   }
 
   .profile img {
