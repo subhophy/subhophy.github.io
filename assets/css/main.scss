@@ -62,3 +62,16 @@
     margin-bottom: 1rem;
   }
 }
+
+// Minimal publications list: when an entry has no abbreviation badge, drop the
+// empty left column so entries align with the page title and use the full width.
+.publications ol.bibliography li .row {
+  > .abbr:not(:has(*)) {
+    display: none;
+  }
+
+  > .abbr:not(:has(*)) + .col-sm-8 {
+    flex: 0 0 100%;
+    max-width: 100%;
+  }
+}
