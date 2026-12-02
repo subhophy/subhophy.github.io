@@ -20,7 +20,7 @@ latest_posts:
 ---
 
 <br>
-I am a researcher in mathematical physics. I completed my PhD at <a href='https://physics.ucdavis.edu/'>UC Davis</a> in 2025 under the supervision of Prof. <a href='https://www.math.ucdavis.edu/people/general-profile?fac_id=wally'>Andrew Waldron</a> in the <a href='https://qmap.ucdavis.edu'>QMAP</a> group.
+I am a researcher in mathematical physics. I completed my PhD in physics at <a href='https://physics.ucdavis.edu/'>UC Davis</a> in 2025 under the supervision of Prof. <a href='https://www.math.ucdavis.edu/people/general-profile?fac_id=wally'>Andrew Waldron</a> in the <a href='https://qmap.ucdavis.edu'>QMAP</a> group.
 
 My research is in quantization of manifolds and supermanifolds with a focus on associated geometric structures. I am also working on connections between supermeasurement theory and SIC POVMs.
 
