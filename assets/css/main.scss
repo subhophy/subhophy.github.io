@@ -152,7 +152,7 @@ footer.sticky-bottom {
 // Typeface: Inter (variable: any weight 100-900, plus optical sizing so large
 // headings get tighter, display-style letterforms). Loaded via _config.yml
 // third_party_libraries.google_fonts. Weights sit between the classic stops:
-// body 370 (between Light and Regular), emphasis 550.
+// body 350 (between Light and Regular), emphasis 550.
 body {
   font-family:
     "Inter",
@@ -160,7 +160,7 @@ body {
     -apple-system,
     "Segoe UI",
     sans-serif;
-  font-weight: 370;
+  font-weight: 350;
   font-optical-sizing: auto;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
