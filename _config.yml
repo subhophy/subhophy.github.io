@@ -392,6 +392,7 @@ filtered_bibtex_keywords:
     google_scholar_id,
     hal,
     html,
+    html_label,
     inspirehep_id,
     pdf,
     pmid,
