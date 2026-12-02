@@ -75,3 +75,19 @@
     max-width: 100%;
   }
 }
+
+// Larger about-page photo: 44% wide, top aligned with the name heading, cropped
+// slightly (object-fit) so it is as tall as the heading plus the text beside it.
+// From 768px only: below that the name heading would run under the photo.
+@media (min-width: 768px) {
+  .profile.float-right {
+    width: 44%;
+    margin-top: -64px; // pull up from the article top to the heading top
+  }
+
+  .profile img {
+    aspect-ratio: 1.09;
+    object-fit: cover;
+    object-position: center;
+  }
+}
