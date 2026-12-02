@@ -54,3 +54,11 @@
     width: 37%;
   }
 }
+
+// More breathing room between the about-page photo and the text beside it.
+@media (min-width: 576px) {
+  .profile.float-right {
+    margin-left: 2.5rem;
+    margin-bottom: 1rem;
+  }
+}
