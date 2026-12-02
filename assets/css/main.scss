@@ -92,27 +92,32 @@
   }
 }
 
-// Subtle film-grain texture on the page background. It is a background image
-// only, never a layer over content, so text is always drawn on top of it.
-// Strength is capped so links and text keep WCAG AA contrast (>= 4.5:1) even on
-// the lightest/darkest grain pixels; dark mode needs a lighter touch for that.
-// Fixed to the window so the page, navbar and footer grain lines up.
-@function grain($alpha) {
-  @return url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0.33 0.33 0.33 0 0 0.33 0.33 0.33 0 0 0.33 0.33 0.33 0 0 0 0 0 0 1'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='3.5' intercept='-1.25'/%3E%3CfeFuncG type='linear' slope='3.5' intercept='-1.25'/%3E%3CfeFuncB type='linear' slope='3.5' intercept='-1.25'/%3E%3CfeFuncA type='linear' slope='0' intercept='#{$alpha}'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-
+// Film-grain texture on the page background: uncorrelated per-pixel noise
+// (assets/textures/grain-*.png, 200px tiles drawn at 125px, so each speck is
+// finer than a CSS pixel). It is a background image only, never a layer over
+// content, so text is always drawn on top. Strength is capped so text and links
+// keep WCAG AA contrast (>= 4.5:1) even on the darkest/lightest specks.
+// Fixed to the window so the page and the (opaque) navbar grain lines up; the
+// footer is transparent and already shows the page's grain.
 body,
-.navbar,
-footer {
-  background-image: grain(0.1);
-  background-size: 220px 220px;
+.navbar {
+  background-image: url("../textures/grain-light.png");
+  background-size: 125px 125px;
   background-attachment: fixed;
 }
 
 html[data-theme="dark"] {
   body,
-  .navbar,
-  footer {
-    background-image: grain(0.04);
+  .navbar {
+    background-image: url("../textures/grain-dark.png");
+  }
+}
+
+// Collapsed abstract/award panels keep a dashed border in the page colour,
+// which shows up as stray lines on the grainy background. Hide it until opened.
+.publications ol.bibliography li {
+  div.abstract.hidden:not(.open),
+  div.award.hidden:not(.open) {
+    border-color: transparent;
   }
 }
