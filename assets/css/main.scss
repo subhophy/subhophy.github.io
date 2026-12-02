@@ -130,3 +130,21 @@ html[data-theme="dark"] {
     border-color: transparent;
   }
 }
+
+// Softer divider above the footer: a short centred hairline that fades out at
+// both ends, instead of the template's full-width solid border.
+footer.sticky-bottom {
+  position: relative;
+  border-top: none;
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: min(60%, 480px);
+    height: 1px;
+    transform: translateX(-50%);
+    background: linear-gradient(to right, transparent, var(--global-divider-color) 30%, var(--global-divider-color) 70%, transparent);
+  }
+}
