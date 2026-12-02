@@ -1,0 +1,55 @@
+---
+# Only the main Sass file needs front matter (the dashes are enough)
+---
+@charset "utf-8";
+
+/* Built-in Sass modules you’ll likely use across partials */
+@use "sass:math";
+@use "sass:string";
+
+/* Configure your design tokens BEFORE loading any of your partials.
+   Make sure `_sass/_variables.scss` declares `$max-content-width: 72rem !default;` */
+@use "variables" with (
+  $max-content-width: {{ site.max_width | default:  "930px" }}
+);
+
+/* Your project partials — convert these files to `@use "variables";`
+   (or `@use "variables" as *;`) inside each file and qualify variables if needed. */
+@use "themes";
+@use "layout";
+
+// Core styles organized by usage
+@use "typography";
+@use "navbar";
+@use "footer";
+@use "blog";
+@use "publications";
+@use "components";
+@use "utilities";
+
+// Other specialized styles
+@use "tabs";
+@use "teachings";
+@use "typograms";
+
+/* -----------------------------------------------------------------------------
+ * Site customizations (subhophy.github.io)
+ * Kept from the pre-v1 site: full name in normal weight, narrower profile photo.
+ * ---------------------------------------------------------------------------*/
+.navbar-brand.title,
+.navbar-brand.title .font-weight-bold,
+.post-title .font-weight-bold,
+.post-title:has(> .font-weight-bold) {
+  font-weight: 400;
+}
+
+// Old site: 37% wide on phones (template default is 100%); 30% on wider screens is the template default.
+.profile {
+  margin-top: 28px;
+}
+
+@media (max-width: 575.98px) {
+  .profile {
+    width: 37%;
+  }
+}

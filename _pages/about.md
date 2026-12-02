@@ -1,34 +1,31 @@
 ---
 layout: about
-title: about
+title: About
 permalink: /
-subtitle: <a href='#'>Affiliations</a>. Address. Contacts. Motto. Etc.
+subtitle:
 
 profile:
   align: right
-  image: prof_pic.jpg
+  image: newpic.jpeg
   image_circular: false # crops the image to make it circular
   more_info: >
-    <p>555 your office number</p>
-    <p>123 your address street</p>
-    <p>Your City, State 12345</p>
+    <p>3013 PSEL,</p>
+    <p>1 Shields Avenue,</p>
+    <p>Davis, CA 95616</p>
 
-selected_papers: true # includes a list of papers marked as "selected={true}"
-social: true # includes social icons at the bottom of the page
+selected_papers: false # includes a list of papers marked as "selected={true}"
+social: false # includes social icons at the bottom of the page
 
 announcements:
-  enabled: true # includes a list of news items
-  scrollable: true # adds a vertical scroll bar if there are more than 3 news items
-  limit: 5 # leave blank to include all the news in the `_news` folder
+  enabled: false # includes a list of news items
 
 latest_posts:
-  enabled: true
-  scrollable: true # adds a vertical scroll bar if there are more than 3 new posts items
-  limit: 3 # leave blank to include all the blog posts
+  enabled: false
 ---
 
-Write your biography here. Tell the world about yourself. Link to your favorite [subreddit](https://www.reddit.com). You can put a picture in, too. The code is already in, just name your picture `prof_pic.jpg` and put it in the `img/` folder.
+<br>
+I am a final year physics PhD candidate at <a href='https://physics.ucdavis.edu/'>UC Davis</a>. I am working with Prof. <a href='https://www.math.ucdavis.edu/people/general-profile?fac_id=wally'>Andrew Waldron</a> in the <a href='https://qmap.ucdavis.edu'>QMAP</a> group. My research is in quantization of manifolds with a focus on associated geometric structures. 
 
-Put your address / P.O. box / other info right below your picture. You can also disable any of these elements by editing `profile` property of the YAML header of your `_pages/about.md`. Edit `_bibliography/papers.bib` and Jekyll will render your [publications page](/al-folio/publications/) automatically.
+I am particularly interested in odd dimensional manifolds that model phasespacetime. Quantization is the data of a flat connection on a Hilbert bundle over the manifold.  Quantum dynamics or Schrodinger equation is a parallel transport problem for vectors in the Hilbert space with respect to the flat connection. See <a href='https://projecteuclid.org/journals/journal-of-differential-geometry/volume-40/issue-2/A-simple-geometrical-construction-of-deformation-quantization/10.4310/jdg/1214455536.full'>here</a> and <a href='https://arxiv.org/abs/1709.04557'>here</a> for more on this beautiful geometric picture!
 
-Link to your social media connections, too. This theme is set up to use [Font Awesome icons](https://fontawesome.com/) and [Academicons](https://jpswalsh.github.io/academicons/), like the ones below. Add your Facebook, Twitter, LinkedIn, Google Scholar, or just disable all of them.
+You can see my cv [here]({{ site.url }}/assets/pdf/SubhoCV.pdf).  
