@@ -24,4 +24,4 @@ I am a researcher in mathematical physics. I completed my PhD at <a href='https:
 
 My research is in quantization of manifolds and supermanifolds with a focus on associated geometric structures. I am also working on connections between supermeasurement theory and SIC POVMs.
 
-You can see my cv [here]({{ site.url }}/assets/pdf/SubhoCV.pdf).
+My CV is [here]({{ site.url }}/assets/pdf/SubhoCV.pdf).

@@ -1,7 +1,7 @@
 ---
 layout: page
 permalink: /publications/
-title: Preprints and publications
+title: Papers
 description:
 nav: true
 nav_order: 1
