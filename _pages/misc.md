@@ -7,4 +7,4 @@ nav: true
 nav_order: 4
 ---
 
-My blog is [The Bohemian Submanifold](https://thebohemiansubmanifold.wordpress.com).
+[The Bohemian Submanifold](https://thebohemiansubmanifold.wordpress.com): some writings from my undergrad days.
