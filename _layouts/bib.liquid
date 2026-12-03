@@ -153,14 +153,23 @@
         </span>
       {% endif %}
       {% if entry.annotation %}
-        <i
-          class="fa-solid fa-circle-info ml-1"
+        {% comment %} Site override: inline SVG info icon (Font Awesome is off). {% endcomment %}
+        <svg
+          class="nav-icon ml-1"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          role="img"
+          aria-label="Note"
           data-toggle="popover"
           data-placement="top"
           data-html="true"
           data-content="{{ entry.annotation | escape }}"
         >
-        </i>
+          <circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" />
+        </svg>
       {% endif %}
     </div>
 

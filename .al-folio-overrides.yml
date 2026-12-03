@@ -13,14 +13,14 @@ overrides:
     gem_version: 1.0.15
     upstream_path: _includes/head.liquid
     upstream_sha256: 4e49d3921c880e78cab0158eeca453794c97f5ba26d0f494695fa793e56303a6
-    local_sha256: 6eee7acb079690def4e5571bfb6add93fdcf99e085d31372c2f39c976fe6423c
+    local_sha256: 146f36dc0cc072c3e4090dfe0013bab2a89b9f8b8bca6d4a36f2e869f672a0fc
     acknowledged_at: "2026-12-03"
   _includes/header.liquid:
     owner: al_folio_core
     gem_version: 1.0.15
     upstream_path: _includes/header.liquid
     upstream_sha256: c8663513baded68d9fa5fbe4d6363a976535bbe201efe5138243d0ff03101058
-    local_sha256: a04fe167127498b88215abec7b81efa0847db7fee9d3ce7351dcc91c3aeea7d8
+    local_sha256: 42f5ed3511040d6db2cb782a534c1a36c2a901901914f590a286adffce03825a
     acknowledged_at: "2026-12-03"
   _includes/metadata.liquid:
     owner: al_folio_core
@@ -29,6 +29,13 @@ overrides:
     upstream_sha256: 1446b2572062335b5fc44e16b6090ff197e03b3503009660f79a6a39cd383584
     local_sha256: 486bfe459e2176fafea934b6b2fcb52efcb7a3b82ef9d75d72ebb3da1473cb96
     acknowledged_at: "2026-12-02"
+  _includes/scripts.liquid:
+    owner: al_folio_core
+    gem_version: 1.0.15
+    upstream_path: _includes/scripts.liquid
+    upstream_sha256: dbb92b179ff48952669a752a88053ed3981b3613393dd45d26291324253e661f
+    local_sha256: b8ab30105ba1f23d60d7ccbe3ad1b543aa7db3809ccb37dc84f74baa28792345
+    acknowledged_at: "2026-12-03"
   _layouts/about.liquid:
     owner: al_folio_core
     gem_version: 1.0.15
@@ -41,12 +48,12 @@ overrides:
     gem_version: 1.0.15
     upstream_path: _layouts/bib.liquid
     upstream_sha256: f3c547969ef76219ca1eb21df09dce5a3daf32a1f491b1586f68e3213fa35f53
-    local_sha256: 80e6599e5739c5ea8bcec17305b7f10d56adf4538e60b050b4c2eaab6831b9a1
-    acknowledged_at: "2026-12-02"
+    local_sha256: 743809b2c87fffa581f0ad23db83f47c75c83d356c2ad21044b0a7f76a1f79c0
+    acknowledged_at: "2026-12-03"
   assets/css/main.scss:
     owner: al_folio_core
     gem_version: 1.0.15
     upstream_path: assets/css/main.scss
     upstream_sha256: 437c6c911c596391413e435dc0ea7095e682e85c572c1fd3fff69f9597455b3e
-    local_sha256: ce55b1c0b6e32209aa5294320f915e3d326be433200da4a19991761dc3d567c0
+    local_sha256: 140dc5d6642574e1ca39d02f52c15c7264bafbd3f086b3b056a7847dc8276d50
     acknowledged_at: "2026-12-03"
