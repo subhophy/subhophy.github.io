@@ -55,10 +55,10 @@
     width: 37%;
   }
 
-  // Scale the about-page name on narrow phones so "Subhobrata" always fits beside
-  // the 37% photo instead of dropping below it (40px from ~400px wide upwards).
+  // Scale the about-page name on narrow phones so "Subhobrata" (in Literata) always
+  // fits beside the 37% photo instead of dropping below it (40px from ~420px up).
   .post:has(> .profile) .post-title {
-    font-size: min(40px, calc(12.2vw - 8.5px));
+    font-size: min(40px, calc(11.5vw - 8px));
   }
 }
 
@@ -149,18 +149,13 @@ footer.sticky-bottom {
   }
 }
 
-// Typeface: Inter (variable: any weight 100-900, plus optical sizing so large
-// headings get tighter, display-style letterforms). Loaded via _config.yml
-// third_party_libraries.google_fonts. Weights sit between the classic stops:
-// body 350 (between Light and Regular), emphasis 550.
+// Typeface: Literata (Google Fonts, variable: weights 200-900 plus optical
+// sizing, so large headings get finer, display-style letterforms). Loaded via
+// _config.yml third_party_libraries.google_fonts. A bookish serif designed for
+// long reading on screens.
 body {
-  font-family:
-    "Inter",
-    system-ui,
-    -apple-system,
-    "Segoe UI",
-    sans-serif;
-  font-weight: 350;
+  font-family: "Literata", Georgia, "Times New Roman", serif;
+  font-weight: 400;
   font-optical-sizing: auto;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -173,14 +168,14 @@ h4,
 h5,
 h6 {
   font-weight: 400;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.01em;
 }
 
 strong,
 b,
 .publications ol.bibliography li .title,
 .navbar.navbar-light .navbar-nav .nav-item.active > .nav-link {
-  font-weight: 550;
+  font-weight: 600;
 }
 
 // Phones: no hamburger. The page links sit in one always-visible row that can be
