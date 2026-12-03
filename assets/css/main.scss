@@ -182,3 +182,87 @@ b,
 .navbar.navbar-light .navbar-nav .nav-item.active > .nav-link {
   font-weight: 550;
 }
+
+// Phones: no hamburger. The page links sit in one always-visible row that can be
+// swiped sideways if it ever overflows; the name is dropped there (About is home).
+@media (max-width: 575.98px) {
+  .navbar {
+    .navbar-brand.title {
+      display: none;
+    }
+
+    .navbar-collapse-main {
+      display: block;
+      flex-basis: 100%;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+
+      &::-webkit-scrollbar {
+        display: none;
+      }
+    }
+
+    .navbar-menu-list {
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: center;
+      width: max-content;
+      min-width: 100%;
+    }
+
+    .navbar-nav .nav-item .nav-link {
+      padding: 0.25rem;
+      white-space: nowrap;
+    }
+
+    // The search box is keyboard-first (⌘K); on phones keep the row to the pages
+    // plus the theme toggle.
+    .nav-item:has(> #search-toggle) {
+      display: none;
+    }
+  }
+}
+
+// "Next page" link at the bottom of each nav page (see _includes/footer.liquid),
+// so reading to the end of one page leads straight into the next.
+.page-next {
+  display: block;
+  max-width: 100%;
+  margin-top: 3rem;
+  padding: 1.25rem 0 0.5rem;
+  text-align: right;
+  color: var(--global-text-color);
+  text-decoration: none;
+
+  .page-next-label {
+    display: block;
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--global-text-color-light);
+  }
+
+  .page-next-title {
+    display: inline-block;
+    font-size: 1.75rem;
+    letter-spacing: -0.02em;
+    transition: transform 0.2s ease;
+  }
+
+  .page-next-arrow {
+    display: inline-block;
+    margin-left: 0.4em;
+    transition: transform 0.2s ease;
+  }
+
+  &:hover,
+  &:focus-visible {
+    color: var(--global-theme-color);
+    text-decoration: none;
+
+    .page-next-arrow {
+      transform: translateX(0.3em);
+    }
+  }
+}

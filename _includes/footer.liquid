@@ -1,3 +1,33 @@
+{% comment %}
+  Site override: a "Next" link at the end of each nav page, in nav order
+  (About, then pages by nav_order; the last page wraps round to About).
+{% endcomment %}
+{% assign nav_urls = '/' | split: '|' %}
+{% assign nav_titles = 'About' | split: '|' %}
+{% for p in site.pages %}
+  {% if p.permalink == '/' %}{% assign nav_titles = p.title | split: '|' %}{% endif %}
+{% endfor %}
+{% assign nav_sorted = site.pages | sort: 'nav_order' %}
+{% for p in nav_sorted %}
+  {% if p.nav and p.autogen == null and p.dropdown != true %}
+    {% assign nav_urls = nav_urls | push: p.url %}
+    {% assign nav_titles = nav_titles | push: p.title %}
+  {% endif %}
+{% endfor %}
+{% assign next_index = -1 %}
+{% for u in nav_urls %}
+  {% if u == page.url %}{% assign next_index = forloop.index %}{% endif %}
+{% endfor %}
+{% if next_index >= 0 %}
+  {% if next_index >= nav_urls.size %}{% assign next_index = 0 %}{% endif %}
+  <div class="container">
+    <a class="page-next" href="{{ nav_urls[next_index] | relative_url }}">
+      <span class="page-next-label">Next</span>
+      <span class="page-next-title">{{ nav_titles[next_index] }}<span class="page-next-arrow" aria-hidden="true">&rarr;</span></span>
+    </a>
+  </div>
+{% endif %}
+
 {% capture footer_contents %}
   {{ site.footer_text }}
   {% if site.impressum_path %}
