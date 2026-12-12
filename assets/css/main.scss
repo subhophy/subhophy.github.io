@@ -83,19 +83,20 @@
   }
 }
 
-// Larger about-page photo: 44% wide, top level with the name heading, cropped
+// Larger about-page photo: 41% wide with a 4rem gap to the text, top level with the name heading, cropped
 // slightly (object-fit) so it is as tall as the heading plus the text beside it.
 // From 768px; narrower screens keep the smaller photo beside the name.
 @media (min-width: 768px) {
   .profile.float-right {
-    width: 44%;
+    width: 41%;
+    margin-left: 4rem;
     // Let the one-line name (48px line) run past the photo's left margin instead of
     // wrapping; text below the name wraps around the photo as usual.
     shape-outside: inset(48px 0 0 0);
   }
 
   .profile img {
-    aspect-ratio: 0.95;
+    aspect-ratio: 0.88;
     object-fit: cover;
     object-position: center;
   }
