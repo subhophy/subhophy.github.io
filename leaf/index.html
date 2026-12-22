@@ -247,7 +247,7 @@ permalink: /leaf/
       .pill {
         display: flex;
         align-items: center;
-        height: 36px;
+        height: 34px;
         border: 1px solid var(--line);
         border-radius: 99px;
         background: var(--pill);
@@ -260,8 +260,8 @@ permalink: /leaf/
       button.pill {
         display: grid;
         place-items: center;
-        width: 40px;
-        height: 34px;
+        width: 34px;
+        height: 32px;
         border-radius: 99px;
       }
       .pill a {
@@ -284,25 +284,57 @@ permalink: /leaf/
         padding: 0 14px;
         font-weight: 500;
       }
+      /* The view switcher: one layer of white icons on the accent, clipped to the thumb, so icons light up just where it lies. */
       .views {
-        left: 50%;
-        transform: translateX(-50%);
+        --cell: 35px;
+        left: 0;
       }
       .views .pill {
-        padding: 0 2px;
+        position: relative;
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
       }
       .views button {
-        width: 34px;
-        height: 30px;
+        width: var(--cell);
       }
-      .views button[aria-pressed="true"] {
-        background: var(--chosen);
-        color: var(--on-chosen);
+      .lit {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        background: var(--accent);
+        color: #fff;
+        pointer-events: none;
+        clip-path: inset(3px calc(100% - var(--x, 0px) - var(--cell) + 3px) 3px calc(var(--x, 0px) + 3px) round 99px);
+        transition: clip-path 0.3s cubic-bezier(0.25, 1.1, 0.4, 1);
+      }
+      .lit span {
+        display: grid;
+        place-items: center;
+        width: var(--cell);
+      }
+      .dragging .lit {
+        transition: none;
+      }
+      /* An inactive window: ink faded, the thumb without its colour. */
+      [data-idle] .bar button,
+      [data-idle] .bar summary,
+      [data-idle] .bar a,
+      [data-idle] .bar .name {
+        color: color-mix(in srgb, var(--text) 60%, transparent);
+      }
+      [data-idle] .lit {
+        background: color-mix(in srgb, var(--text) 62%, var(--paper));
+        color: var(--paper);
       }
       .right {
         right: 12px;
       }
-      body:not([data-view="source"]) .right .pill {
+      body:not([data-now="source"], [data-now="windows"]) .right .pill,
+      [data-now="pdf"] .bar .pill {
+        --accent: var(--page-accent);
+        --paper: #ffffff;
         --text: #333333;
         --line: rgb(0 0 0 / 0.1);
         --pill: rgb(246 245 243 / 0.9);
@@ -738,14 +770,160 @@ permalink: /leaf/
       body.wide nav {
         display: none;
       }
-      [data-view="source"] .detail,
-      [data-view="pdf"] .detail {
+      /* The accent: each command colour's hue, made vivid as Leaf does. Over the white page, always the light one. */
+      :root[data-colors="classic"] {
+        --accent: #2177ff;
+        --page-accent: #2177ff;
+      }
+      :root[data-theme="dark"][data-colors="classic"] {
+        --accent: #0289ea;
+      }
+      :root {
+        --accent: #0578ff;
+        --page-accent: #0578ff;
+      }
+      :root[data-theme="dark"] {
+        --accent: #1183fa;
+      }
+      :root[data-colors="seaside"] {
+        --accent: #0188cd;
+        --page-accent: #0188cd;
+      }
+      :root[data-theme="dark"][data-colors="seaside"] {
+        --accent: #0190ce;
+      }
+      :root[data-colors="coral"] {
+        --accent: #e62f16;
+        --page-accent: #e62f16;
+      }
+      :root[data-theme="dark"][data-colors="coral"] {
+        --accent: #e5462a;
+      }
+      :root[data-colors="picnic"] {
+        --accent: #139b02;
+        --page-accent: #139b02;
+      }
+      :root[data-theme="dark"][data-colors="picnic"] {
+        --accent: #20a215;
+      }
+      :root[data-colors="fern"] {
+        --accent: #019b31;
+        --page-accent: #019b31;
+      }
+      :root[data-theme="dark"][data-colors="fern"] {
+        --accent: #03a233;
+      }
+      :root[data-colors="blossom"] {
+        --accent: #dd2b82;
+        --page-accent: #dd2b82;
+      }
+      :root[data-theme="dark"][data-colors="blossom"] {
+        --accent: #dd4288;
+      }
+      :root[data-colors="lavender"] {
+        --accent: #9057f1;
+        --page-accent: #9057f1;
+      }
+      :root[data-theme="dark"][data-colors="lavender"] {
+        --accent: #9a61ea;
+      }
+
+      [data-now="source"] .detail,
+      [data-now="windows"] .detail,
+      [data-now="pdf"] .detail {
         grid-template-columns: minmax(0, 1fr);
       }
-      [data-view="source"] .pdf,
-      [data-view="pdf"] .source,
-      [data-view="pdf"] .left .name {
+      [data-now="source"] .window,
+      [data-now="pdf"] .source,
+      [data-now="windows"][data-closed] .window {
         display: none;
+      }
+      /* PDF Only has no sidebar, nor its button; leaving it brings them back. */
+      body[data-now="pdf"] {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      [data-now="pdf"] nav,
+      [data-now="pdf"] .left .toggle {
+        display: none;
+      }
+      .detail {
+        overflow: hidden;
+      }
+      /* A pane on its way out slides over the one that stays. */
+      .leaving {
+        position: absolute;
+        z-index: 1;
+        top: 0;
+        bottom: 0;
+        display: grid !important;
+      }
+
+      /* The PDF's side; in Separate Windows, a window of its own over the source: moved by its title bar, sized by its corner. */
+      .window {
+        display: grid;
+        min-height: 0;
+        grid-template-rows: minmax(0, 1fr);
+      }
+      .title {
+        display: none;
+      }
+      [data-now="windows"] .window {
+        position: absolute;
+        z-index: 3;
+        top: 72px;
+        right: 28px;
+        width: min(480px, 56%);
+        height: calc(100% - 112px);
+        min-width: 300px;
+        min-height: 220px;
+        max-width: 100%;
+        max-height: 100%;
+        grid-template-rows: auto minmax(0, 1fr);
+        overflow: hidden;
+        resize: both;
+        border-radius: 12px;
+        background: var(--paper);
+        box-shadow:
+          0 0 0 1px var(--line),
+          0 24px 60px -12px rgb(0 0 0 / 0.45),
+          0 4px 14px rgb(0 0 0 / 0.16);
+      }
+      [data-now="windows"] .title {
+        display: flex;
+        align-items: center;
+        height: 38px;
+        padding: 0 12px;
+        border-bottom: 1px solid var(--line);
+        font-weight: 600;
+        cursor: default;
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      .title span {
+        flex: 1;
+        padding-right: 24px;
+        text-align: center;
+      }
+      .title button {
+        display: grid;
+        place-items: center;
+        width: 24px;
+        height: 24px;
+      }
+      .title button::before {
+        content: "";
+        width: 13px;
+        height: 13px;
+        border-radius: 50%;
+        background: #ff5f57;
+        box-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 0.2);
+      }
+      [data-idle] .title button::before {
+        background: color-mix(in srgb, var(--text) 25%, transparent);
+      }
+      [data-now="windows"] main {
+        padding-top: 48px;
       }
       @media (max-width: 1000px) {
         body {
@@ -757,20 +935,16 @@ permalink: /leaf/
         }
       }
       @media (max-width: 720px) {
-        body:not([data-view]) .detail {
+        body:not([data-now]) .detail {
           grid-template-columns: minmax(0, 1fr);
         }
-        body:not([data-view]) .source,
+        body:not([data-now]) .source,
         .left,
-        .views [data-to="split"] {
+        .views [data-for="wide"] {
           display: none;
         }
         .views {
-          left: 12px;
-          transform: none;
-        }
-        .views button {
-          width: 42px;
+          --cell: 42px;
         }
         .pill {
           height: 40px;
@@ -784,9 +958,6 @@ permalink: /leaf/
         .menu label {
           padding-top: 9px;
           padding-bottom: 9px;
-        }
-        .views button {
-          height: 34px;
         }
         .sheet {
           padding-left: 44px;
@@ -830,18 +1001,25 @@ permalink: /leaf/
       </div>
       <div class="bar views">
         <div class="pill" role="group" aria-label="View">
-          <button type="button" data-to="source" aria-label="Source">
+          <button type="button" data-to="source" aria-label="Editor Only" title="Editor Only (⌥⌘1)">
             <svg viewBox="0 0 18 18"><path d="M4 2h10v14H4zM6.5 6h5M6.5 9h5M6.5 12h3" /></svg>
           </button>
-          <button type="button" data-to="split" aria-label="Source and PDF">
+          <button type="button" data-to="split" data-for="wide" aria-label="Editor and PDF" title="Editor and PDF (⌥⌘2)">
             <svg viewBox="0 0 18 18">
-              <rect x="2" y="3" width="14" height="12" rx="2" />
+              <rect x="1.5" y="3" width="15" height="12" rx="1.5" />
               <path d="M9 3v12" />
             </svg>
           </button>
-          <button type="button" data-to="pdf" aria-label="PDF">
-            <svg viewBox="0 0 18 18"><path d="M4 2h10v14H4zM6.5 5.5h5v4h-5zM6.5 12.5h5" /></svg>
+          <button type="button" data-to="pdf" aria-label="PDF Only" title="PDF Only (⌥⌘3)">
+            <svg viewBox="0 0 18 18"><path d="M4 2h10v14H4zM6.5 5h2M6.5 7.5h2M11 5h.5M6.5 12.5l1.8-2 1.2 1 1-1 1 2z" /></svg>
           </button>
+          <button type="button" data-to="windows" data-for="wide" aria-label="Separate Windows" title="Separate Windows (⌥⌘4)">
+            <svg viewBox="0 0 18 18">
+              <path d="M4.5 11.5H3A1.5 1.5 0 0 1 1.5 10V4.5A1.5 1.5 0 0 1 3 3h8.5A1.5 1.5 0 0 1 13 4.5V6" />
+              <rect x="5" y="6.5" width="11.5" height="8.5" rx="1.5" />
+            </svg>
+          </button>
+          <div class="lit" aria-hidden="true"></div>
         </div>
       </div>
       <div class="bar right">
@@ -915,27 +1093,30 @@ Leaf is free and open source. \href{https://github.com/subhophy/leaf#build-and-r
 </textarea>
         </div>
       </div>
-      <div class="pane pdf">
-        <main>
-          <h1>Leaf</h1>
-          <p class="author"><a href="https://subhophy.github.io">Subhobrata Chatterjee</a></p>
-          <p>Leaf is a quiet LaTeX editor for the Mac. It works offline and keeps your Overleaf projects in sync.</p>
-          <p><a href="https://github.com/subhophy/leaf">View Leaf on GitHub</a></p>
-          <h2>Write anywhere</h2>
-          <p>
-            A project is a folder on your Mac. Offline edits are sent when you are back online. If a file changed on both sides, you choose what to
-            keep.
-          </p>
-          <h2>Jump to the line</h2>
-          <p>⌘-click the source or the page to land on the matching line in the other.</p>
-          <h2>Fix errors in place</h2>
-          <p>Errors are marked where TeX stopped, with its explanation and a fix where one is clear.</p>
-          <h2>Get Leaf</h2>
-          <p>
-            Leaf is free and open source. <a href="https://github.com/subhophy/leaf#build-and-run">Build it from source</a> on macOS 14 or later. It
-            is an independent project, not affiliated with Overleaf.
-          </p>
-        </main>
+      <div class="window">
+        <div class="title"><button type="button" aria-label="Close the PDF window"></button><span>leaf.pdf</span></div>
+        <div class="pane pdf">
+          <main>
+            <h1>Leaf</h1>
+            <p class="author"><a href="https://subhophy.github.io">Subhobrata Chatterjee</a></p>
+            <p>Leaf is a quiet LaTeX editor for the Mac. It works offline and keeps your Overleaf projects in sync.</p>
+            <p><a href="https://github.com/subhophy/leaf">View Leaf on GitHub</a></p>
+            <h2>Write anywhere</h2>
+            <p>
+              A project is a folder on your Mac. Offline edits are sent when you are back online. If a file changed on both sides, you choose what to
+              keep.
+            </p>
+            <h2>Jump to the line</h2>
+            <p>⌘-click the source or the page to land on the matching line in the other.</p>
+            <h2>Fix errors in place</h2>
+            <p>Errors are marked where TeX stopped, with its explanation and a fix where one is clear.</p>
+            <h2>Get Leaf</h2>
+            <p>
+              Leaf is free and open source. <a href="https://github.com/subhophy/leaf#build-and-run">Build it from source</a> on macOS 14 or later. It
+              is an independent project, not affiliated with Overleaf.
+            </p>
+          </main>
+        </div>
       </div>
     </div>
     <script>
@@ -1075,16 +1256,160 @@ Leaf is free and open source. \href{https://github.com/subhophy/leaf#build-and-r
           play.classList.remove("stale");
         };
 
-        const show = (view) => {
-          body.dataset.view = view;
-          mark();
+        /* Views, as in Leaf: Editor Only, Editor and PDF, PDF Only, and the PDF in a window of its own over the source. */
+        const detail = $(".detail");
+        const views = $(".views");
+        const slider = $(".views .pill");
+        const lit = $(".lit");
+        const sheet = $(".window");
+        const panes = [$(".source"), sheet];
+        const still = matchMedia("(prefers-reduced-motion: reduce)");
+        let wanted = "split";
+        const current = () => (small.matches && wanted !== "source" ? "pdf" : wanted);
+        const segments = () => $$(".views button").filter((b) => b.offsetWidth);
+        const shown = (el) => el.offsetWidth > 0;
+
+        /* Where the switcher rests: centred in the room between its neighbours, over the first pane
+           with space for it and 24px of air on either side, never across the edge between two panes. */
+        const place = () => {
+          const air = 24;
+          const bar = $(".left");
+          const lead = shown(bar) ? bar.offsetLeft + bar.offsetWidth : 0;
+          const trail = $(".right").offsetLeft;
+          const width = views.offsetWidth;
+          const free = panes
+            .filter((p) => shown(p) && !p.classList.contains("leaving") && (p !== sheet || current() !== "windows"))
+            .map((p) => [Math.max(p.offsetLeft, lead) + air, Math.min(p.offsetLeft + p.offsetWidth, trail) - air]);
+          const rooms = free.map(([from, to]) => to - from);
+          const home = Math.max(
+            rooms.findIndex((r) => r >= width),
+            0
+          );
+          views.style.visibility = rooms[home] >= width ? "" : "hidden";
+          views.style.left = `${Math.round((free[home][0] + free[home][1] - width) / 2)}px`;
         };
-        const current = () => body.dataset.view || (small.matches ? "pdf" : "split");
+
+        /* What moves glides there on Leaf's spring: critically damped, no bounce, at rest in 0.45s. */
+        const spring = Array.from({ length: 28 }, (_, i) => (1 + (9.23 * i) / 27) * Math.exp((-9.23 * i) / 27));
+        const glide = (el, from, to = 0) =>
+          el.animate(
+            spring.map((k) => ({ transform: `translateX(${to + (from - to) * k}px)` })),
+            { duration: 450 }
+          );
+        const gone = (el) => {
+          el.getAnimations().forEach((a) => a.cancel());
+          el.classList.remove("leaving");
+          el.removeAttribute("style");
+        };
+        const change = (apply) => {
+          const moving = [views, $(".left"), $("nav"), ...panes];
+          const before = moving.map((el) => shown(el) && el.getBoundingClientRect());
+          const stage = detail.getBoundingClientRect();
+          const floated = body.dataset.now === "windows";
+          moving.forEach((el) => {
+            el.getAnimations().forEach((a) => a.cancel());
+            if (el.classList.contains("leaving")) gone(el);
+          });
+          apply();
+          place();
+          if (still.matches) return;
+          const now = detail.getBoundingClientRect();
+          moving.forEach((el, i) => {
+            const was = before[i];
+            const side = el === panes[1] ? 1 : -1;
+            const pane = panes.includes(el);
+            if (el === sheet && current() === "windows") {
+              if (shown(el)) el.animate([{ opacity: 0, transform: "scale(0.96)" }, {}], { duration: 220, easing: "ease-out" });
+              return;
+            }
+            if (el === sheet && floated && !shown(el)) return;
+            if (shown(el)) {
+              const off = was ? was.left - el.getBoundingClientRect().left : pane || el.matches("nav") ? side * el.offsetWidth : 0;
+              if (Math.abs(off) > 1) glide(el, off);
+            } else if (pane && was) {
+              const left = was.left - stage.left + (stage.left - now.left);
+              Object.assign(el.style, { left: `${left}px`, width: `${was.width}px` });
+              el.classList.add("leaving");
+              const exit = glide(el, 0, side * was.width);
+              exit.effect.updateTiming({ fill: "forwards" });
+              exit.onfinish = () => gone(el);
+            }
+          });
+        };
+
         const mark = () => {
           const view = current();
+          body.dataset.now = view;
           $$(".views button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.to === view));
           $$("nav button").forEach((b) => b.setAttribute("aria-current", b.dataset.to === (view === "pdf" ? "pdf" : "source")));
+          $(".name span").textContent = view === "pdf" ? "leaf.pdf" : "leaf.tex";
+          const cells = segments();
+          lit.innerHTML = cells.map((b) => `<span>${b.innerHTML}</span>`).join("");
+          slide(cells.findIndex((b) => b.dataset.to === view) * cells[0].offsetWidth);
         };
+        const slide = (x) => slider.style.setProperty("--x", `${x}px`);
+        const show = (view) => {
+          change(() => {
+            wanted = view;
+            delete body.dataset.closed;
+            sheet.removeAttribute("style");
+            mark();
+          });
+        };
+
+        /* The thumb can be dragged: the view changes where it is let go, as a switch's does. */
+        let drag = null;
+        slider.addEventListener("pointerdown", (e) => {
+          const cells = segments();
+          const width = cells[0].offsetWidth;
+          const x = e.clientX - slider.getBoundingClientRect().left;
+          const rest = parseFloat(slider.style.getPropertyValue("--x"));
+          drag = { cells, width, start: e.clientX, grip: x >= rest && x <= rest + width ? x - rest : width / 2, x: null };
+        });
+        slider.addEventListener("pointermove", (e) => {
+          if (!drag || (drag.x === null && Math.abs(e.clientX - drag.start) < 4)) return;
+          if (drag.x === null) {
+            slider.setPointerCapture(e.pointerId);
+            slider.classList.add("dragging");
+          }
+          const x = e.clientX - slider.getBoundingClientRect().left - drag.grip;
+          drag.x = Math.min(Math.max(x, 0), (drag.cells.length - 1) * drag.width);
+          slide(drag.x);
+        });
+        const drop = (e) => {
+          const held = drag;
+          drag = null;
+          slider.classList.remove("dragging");
+          if (!held || held.x === null) return;
+          if (e.type === "pointercancel") return mark();
+          slider.addEventListener("click", (c) => c.stopPropagation(), { capture: true, once: true });
+          setTimeout(() => slider.dispatchEvent(new Event("click")));
+          show(held.cells[Math.round(held.x / held.width)].dataset.to);
+        };
+        slider.addEventListener("pointerup", drop);
+        slider.addEventListener("pointercancel", drop);
+
+        /* The PDF's window: dragged by its title bar, kept in reach; closed, choosing the view again brings it back. */
+        const title = $(".title");
+        let hold = null;
+        title.addEventListener("pointerdown", (e) => {
+          if (e.target.closest("button")) return;
+          title.setPointerCapture(e.pointerId);
+          hold = { x: e.clientX - sheet.offsetLeft, y: e.clientY - sheet.offsetTop };
+        });
+        title.addEventListener("pointermove", (e) => {
+          if (!hold) return;
+          const left = Math.min(Math.max(e.clientX - hold.x, 80 - sheet.offsetWidth), detail.clientWidth - 80);
+          const top = Math.min(Math.max(e.clientY - hold.y, 0), detail.clientHeight - 38);
+          Object.assign(sheet.style, { left: `${left}px`, top: `${top}px`, right: "auto" });
+        });
+        ["pointerup", "pointercancel"].forEach((type) => title.addEventListener(type, () => (hold = null)));
+        $(".title button").addEventListener("click", () => (body.dataset.closed = ""));
+
+        const awake = () => body.toggleAttribute("data-idle", !document.hasFocus());
+        addEventListener("focus", awake);
+        addEventListener("blur", awake);
+
         const flash = (el) => {
           if (!el) return;
           el.scrollIntoView({ block: "nearest" });
@@ -1102,7 +1427,14 @@ Leaf is free and open source. \href{https://github.com/subhophy/leaf#build-and-r
         paint();
         typeset();
         mark();
-        small.addEventListener("change", mark);
+        awake();
+        place();
+        small.addEventListener("change", () => {
+          mark();
+          place();
+        });
+        const sizes = new ResizeObserver(place);
+        [detail, $(".left"), $(".right")].forEach((el) => sizes.observe(el));
         area.addEventListener("input", () => {
           paint();
           play.classList.add("stale");
@@ -1112,6 +1444,11 @@ Leaf is free and open source. \href{https://github.com/subhophy/leaf#build-and-r
           if (current() === "source") show(small.matches ? "pdf" : "split");
         });
         addEventListener("keydown", (e) => {
+          const digit = e.metaKey && e.altKey && /^Digit([1-4])$/.exec(e.code);
+          if (digit) {
+            e.preventDefault();
+            show(["source", "split", "pdf", "windows"][digit[1] - 1]);
+          }
           if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "b") {
             e.preventDefault();
             play.click();
@@ -1132,7 +1469,7 @@ Leaf is free and open source. \href{https://github.com/subhophy/leaf#build-and-r
           flash(inSource(+item.dataset.l));
         });
         $$("[data-to]").forEach((b) => b.addEventListener("click", () => show(b.dataset.to)));
-        $(".toggle").addEventListener("click", () => body.classList.toggle("wide"));
+        $(".toggle").addEventListener("click", () => change(() => body.classList.toggle("wide")));
         const chooser = $(".look");
         $$(".menu input").forEach((i) => {
           i.checked = look[i.name] === i.value;
