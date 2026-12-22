@@ -241,6 +241,21 @@ permalink: /leaf/
         overscroll-behavior: contain;
         scroll-padding: 80px 0 40px;
         min-height: 0;
+        /* Leaf's haze (its TitlebarHaze): under the pills content fades by 95%, never blurred, into what lies
+           behind the pane; held to the pills' middle, then eased by smootherstep to 1.4 bar heights. */
+        --hold: 29px;
+        --ease: 52px;
+        mask-image: linear-gradient(
+          rgb(0 0 0 / 0.05) calc(var(--hold) + 0 * var(--ease)),
+          rgb(0 0 0 / 0.065) calc(var(--hold) + 0.125 * var(--ease)),
+          rgb(0 0 0 / 0.148) calc(var(--hold) + 0.25 * var(--ease)),
+          rgb(0 0 0 / 0.311) calc(var(--hold) + 0.375 * var(--ease)),
+          rgb(0 0 0 / 0.525) calc(var(--hold) + 0.5 * var(--ease)),
+          rgb(0 0 0 / 0.739) calc(var(--hold) + 0.625 * var(--ease)),
+          rgb(0 0 0 / 0.902) calc(var(--hold) + 0.75 * var(--ease)),
+          rgb(0 0 0 / 0.985) calc(var(--hold) + 0.875 * var(--ease)),
+          rgb(0 0 0 / 1) calc(var(--hold) + 1 * var(--ease))
+        );
       }
 
       /* Glass pills over both panes. */
@@ -925,6 +940,7 @@ permalink: /leaf/
       /* The PDF's side; in Separate Windows, a window of its own over the source: moved by its title bar, sized by its corner. */
       .window {
         display: grid;
+        background: #fff;
         min-height: 0;
         grid-template-rows: minmax(0, 1fr);
       }
@@ -989,6 +1005,9 @@ permalink: /leaf/
       [data-now="windows"] main {
         padding-top: 48px;
       }
+      [data-now="windows"] .pdf {
+        mask-image: none;
+      }
       @media (max-width: 1000px) {
         body {
           grid-template-columns: minmax(0, 1fr);
@@ -1012,6 +1031,10 @@ permalink: /leaf/
         }
         .pill {
           height: 40px;
+        }
+        .pane {
+          --hold: 32px;
+          --ease: 58px;
         }
         .pill button,
         .pill a,
