@@ -339,6 +339,14 @@ permalink: /leaf/
         --line: rgb(0 0 0 / 0.1);
         --pill: rgb(246 245 243 / 0.9);
       }
+      body .right .get {
+        border-color: transparent;
+        background: var(--accent);
+        color: #fff;
+      }
+      [data-idle] .bar .get a {
+        color: inherit;
+      }
       .play svg {
         width: 15px;
         height: 15px;
@@ -750,6 +758,17 @@ permalink: /leaf/
         font-size: 0.7em;
         line-height: 0;
       }
+      .fbox a {
+        display: inline-block;
+        margin-top: 0.3em;
+        padding: 0.4em 1em;
+        border: 1px solid;
+        border-radius: 0.3em;
+      }
+      .fbox a:hover {
+        background: color-mix(in srgb, var(--command) 8%, transparent);
+        text-decoration: none;
+      }
       .tex {
         letter-spacing: -0.05em;
       }
@@ -992,6 +1011,7 @@ permalink: /leaf/
         }
         body:not([data-now]) .source,
         .left,
+        .get,
         .views [data-for="wide"] {
           display: none;
         }
@@ -1075,6 +1095,7 @@ permalink: /leaf/
         </div>
       </div>
       <div class="bar right">
+        <div class="pill get"><a href="https://github.com/subhophy/leaf/releases/latest/download/Leaf.zip">Download</a></div>
         <div class="pill"><a href="https://github.com/subhophy/leaf">GitHub</a></div>
         <details class="look">
           <summary class="pill" aria-label="Appearance" title="Appearance">
@@ -1122,7 +1143,7 @@ permalink: /leaf/
 
 Leaf is a quiet \LaTeX{} editor for the Mac. It works offline and keeps your Overleaf projects in sync.
 
-\href{https://github.com/subhophy/leaf}{View Leaf on GitHub}
+\fbox{\href{https://github.com/subhophy/leaf/releases/latest/download/Leaf.zip}{Download Leaf for Mac}}
 
 \section{Write anywhere}
 A project is a folder on your Mac. If $L$ is what each file holds now and $B$ what it held at the last sync, Leaf has only
@@ -1139,7 +1160,11 @@ to send when you are back online. If a file changed on both sides, you choose wh
 Errors are marked where \TeX{} stopped, with its explanation and a fix where one is clear.
 
 \section{Get Leaf}
-Leaf is free and open source. \href{https://github.com/subhophy/leaf#build-and-run}{Build it from source} on macOS~14 or later. It is an independent project, not affiliated with Overleaf.
+\href{https://github.com/subhophy/leaf/releases/latest/download/Leaf.zip}{Download Leaf}, unzip it and drag it to Applications. It runs on Macs with Apple silicon or Intel, on macOS~14 or later, and typesets with a \TeX{} distribution such as \href{https://tug.org/mactex/}{MacTeX}.
+
+\textbf{Opening it the first time.} Leaf is not notarized by Apple, so macOS blocks it once. Open Leaf and dismiss the warning. Then, in System Settings, under Privacy \& Security, scroll down to Security and click \emph{Open Anyway}, which asks for your password.
+
+Leaf is free and open source, so you can also \href{https://github.com/subhophy/leaf#build-and-run}{build it from source}. It is an independent project, not affiliated with Overleaf.
 
 \end{document}
 </textarea>
@@ -1152,7 +1177,9 @@ Leaf is free and open source. \href{https://github.com/subhophy/leaf#build-and-r
             <h1>Leaf</h1>
             <p class="author"><a href="https://subhophy.github.io">Subhobrata Chatterjee</a></p>
             <p>Leaf is a quiet LaTeX editor for the Mac. It works offline and keeps your Overleaf projects in sync.</p>
-            <p><a href="https://github.com/subhophy/leaf">View Leaf on GitHub</a></p>
+            <p>
+              <span class="fbox"><a href="https://github.com/subhophy/leaf/releases/latest/download/Leaf.zip">Download Leaf for Mac</a></span>
+            </p>
             <h2>Write anywhere</h2>
             <p>
               A project is a folder on your Mac. Offline edits are sent when you are back online. If a file changed on both sides, you choose what to
@@ -1164,8 +1191,17 @@ Leaf is free and open source. \href{https://github.com/subhophy/leaf#build-and-r
             <p>Errors are marked where TeX stopped, with its explanation and a fix where one is clear.</p>
             <h2>Get Leaf</h2>
             <p>
-              Leaf is free and open source. <a href="https://github.com/subhophy/leaf#build-and-run">Build it from source</a> on macOS 14 or later. It
-              is an independent project, not affiliated with Overleaf.
+              <a href="https://github.com/subhophy/leaf/releases/latest/download/Leaf.zip">Download Leaf</a>, unzip it and drag it to Applications. It
+              runs on Macs with Apple silicon or Intel, on macOS 14 or later, and typesets with a TeX distribution such as
+              <a href="https://tug.org/mactex/">MacTeX</a>.
+            </p>
+            <p>
+              <b>Opening it the first time.</b> Leaf is not notarized by Apple, so macOS blocks it once. Open Leaf and dismiss the warning. Then, in
+              System Settings, under Privacy &amp; Security, scroll down to Security and click <i>Open Anyway</i>, which asks for your password.
+            </p>
+            <p>
+              Leaf is free and open source, so you can also <a href="https://github.com/subhophy/leaf#build-and-run">build it from source</a>. It is
+              an independent project, not affiliated with Overleaf.
             </p>
           </main>
         </div>
@@ -1261,7 +1297,10 @@ Leaf is free and open source. \href{https://github.com/subhophy/leaf#build-and-r
                 .replace(/''/g, "”")
                 .replace(/'/g, "’");
               html = html.replace(/\\href\{(https?:[^{}]*)\}\{([^{}]*)\}/g, '<a href="$1">$2</a>');
-              return html.replace(/\\(?:emph|textit)\{([^{}]*)\}/g, "<i>$1</i>").replace(/\\textbf\{([^{}]*)\}/g, "<b>$1</b>");
+              return html
+                .replace(/\\(?:emph|textit)\{([^{}]*)\}/g, "<i>$1</i>")
+                .replace(/\\textbf\{([^{}]*)\}/g, "<b>$1</b>")
+                .replace(/\\fbox\{([^{}]*)\}/g, '<span class="fbox">$1</span>');
             })
             .join("");
         const typeset = () => {
