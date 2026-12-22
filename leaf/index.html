@@ -1,0 +1,1443 @@
+<!DOCTYPE html> <html lang="en"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1"> <title>Leaf: a quiet LaTeX editor for the Mac</title> <meta name="description" content="A native macOS LaTeX editor that works offline and keeps your Overleaf projects in sync. Free and open source."> <link rel="canonical" href="https://subhophy.github.io/leaf/"> <link rel="icon" type="image/png" href="/assets/leaf/favicon.png"> <link rel="preload" as="font" type="font/woff" crossorigin href="/assets/leaf/paper-mono.woff"> <link rel="preload" as="font" type="font/woff" crossorigin href="/assets/leaf/lm-regular.woff"> <meta property="og:type" content="website"> <meta property="og:url" content="https://subhophy.github.io/leaf/"> <meta property="og:title" content="Leaf"> <meta property="og:description" content="A quiet LaTeX editor for the Mac"> <meta property="og:image" content="https://subhophy.github.io/assets/leaf/card.jpg"> <meta property="og:image:width" content="1200"> <meta property="og:image:height" content="630"> <meta name="twitter:card" content="summary_large_image"> <script>
+      /* The look: Leaf's Theme and Colors choices, kept for the next visit and set before the first paint. */
+      const system = matchMedia("(prefers-color-scheme: dark)");
+      const look = { theme: "system", colors: "paper" };
+      try {
+        Object.assign(look, JSON.parse(localStorage.getItem("leaf-look")));
+      } catch {}
+      const dress = () => {
+        const { dataset } = document.documentElement;
+        dataset.theme = look.theme === "system" ? (system.matches ? "dark" : "light") : look.theme;
+        if (look.colors === "paper") delete dataset.colors;
+        else dataset.colors = look.colors;
+      };
+      dress();
+      system.addEventListener("change", dress);
+    </script> <style>
+      @font-face {
+        font-family: "Paper Mono";
+        src: url("/assets/leaf/paper-mono.woff") format("woff");
+        font-weight: 100 900;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: "LM";
+        src: url("/assets/leaf/lm-regular.woff") format("woff");
+        font-display: swap;
+      }
+      @font-face {
+        font-family: "LM";
+        src: url("/assets/leaf/lm-bold.woff") format("woff");
+        font-weight: 700;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: "LM";
+        src: url("/assets/leaf/lm-italic.woff") format("woff");
+        font-style: italic;
+        font-display: swap;
+      }
+
+      /* Leaf's Paper theme: colours from its ColorSchemes.swift, texture rendered by its PaperGrain.swift. */
+      :root {
+        color-scheme: light;
+        --paper: #f4f2eb;
+        --grain: url("/assets/leaf/paper-light.webp");
+        --text: #333333;
+        --command: #2b528b;
+        --environment: #91362f;
+        --math: #275f44;
+        --brace: #636363;
+        --comment: #6c6c6c;
+        --heading: #1b1b1b;
+        --selection: #f8ecb3;
+        --side: rgb(228 226 220 / 0.55);
+        --line: rgb(0 0 0 / 0.1);
+        --pill: rgb(246 245 241 / 0.85);
+        --chosen: #6c6c6c;
+        --on-chosen: #ffffff;
+      }
+      [data-theme="dark"] {
+        color-scheme: dark;
+        --paper: #2f2f2f;
+        --grain: url("/assets/leaf/paper-dark.webp");
+        --text: #dcdbd8;
+        --command: #9dbde7;
+        --environment: #e7a698;
+        --math: #a0ceaf;
+        --brace: #bababa;
+        --comment: #b6b6b6;
+        --heading: #f2f2f2;
+        --selection: #4e5a69;
+        --side: rgb(48 48 48 / 0.55);
+        --line: rgb(255 255 255 / 0.14);
+        --pill: rgb(52 52 52 / 0.9);
+        --chosen: #bababa;
+        --on-chosen: #202020;
+      }
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      body {
+        display: grid;
+        grid-template-columns: 216px minmax(0, 1fr);
+        height: 100vh;
+        height: 100dvh;
+        margin: 0;
+        overflow: hidden;
+        background: var(--paper);
+        color: var(--text);
+        font:
+          14px/1.4 -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          system-ui,
+          sans-serif;
+        -webkit-text-size-adjust: 100%;
+      }
+      button,
+      textarea {
+        margin: 0;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: inherit;
+        font: inherit;
+      }
+      button {
+        cursor: pointer;
+      }
+      a {
+        color: inherit;
+      }
+      :focus-visible {
+        outline: 2px solid var(--command);
+        outline-offset: 2px;
+      }
+      ::selection {
+        background: var(--selection);
+      }
+      svg {
+        display: block;
+        width: 18px;
+        height: 18px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.4;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      nav {
+        padding: 16px 0;
+        overflow-y: auto;
+        border-right: 1px solid var(--line);
+        background:
+          linear-gradient(var(--side), var(--side)),
+          var(--grain) 0 0 / 256px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 0 14px 22px;
+        font-size: 15px;
+        font-weight: 600;
+      }
+      .brand img {
+        width: 30px;
+        height: 30px;
+      }
+      nav h2 {
+        margin: 18px 16px 6px;
+        font-size: 13px;
+        font-weight: 600;
+      }
+      nav button,
+      nav li a {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        width: 100%;
+        padding: 6px 16px;
+        text-align: left;
+        text-decoration: none;
+      }
+      nav button svg {
+        width: 16px;
+        height: 16px;
+      }
+      nav button i {
+        margin-left: auto;
+        font-style: normal;
+        font-size: 12px;
+      }
+      nav button[aria-current="true"],
+      nav a[aria-current="true"] {
+        box-shadow: inset 2px 0 var(--command);
+        background: linear-gradient(90deg, color-mix(in srgb, var(--command) 20%, transparent), transparent);
+      }
+      nav button:hover,
+      nav li a:hover {
+        background-color: color-mix(in srgb, var(--text) 6%, transparent);
+      }
+      nav ol {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        counter-reset: s;
+      }
+      nav li a::before {
+        counter-increment: s;
+        content: counter(s);
+        width: 14px;
+      }
+
+      .detail {
+        position: relative;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        min-height: 0;
+      }
+      .pane,
+      nav {
+        scrollbar-width: thin;
+        scrollbar-color: color-mix(in srgb, var(--text) 28%, transparent) transparent;
+      }
+      .pane {
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scroll-padding: 80px 0 40px;
+        min-height: 0;
+      }
+
+      /* Glass pills over both panes. */
+      .pill {
+        display: flex;
+        align-items: center;
+        height: 34px;
+        border: 1px solid var(--line);
+        border-radius: 99px;
+        background: var(--pill);
+        -webkit-backdrop-filter: blur(12px);
+        backdrop-filter: blur(12px);
+        color: var(--text);
+      }
+      .pill button,
+      .pill a,
+      button.pill {
+        display: grid;
+        place-items: center;
+        width: 34px;
+        height: 32px;
+        border-radius: 99px;
+      }
+      .pill a {
+        width: auto;
+        padding: 0 14px;
+        font-weight: 500;
+        text-decoration: none;
+      }
+      .bar {
+        position: absolute;
+        z-index: 2;
+        top: 12px;
+        display: flex;
+        gap: 8px;
+      }
+      .left {
+        left: 12px;
+      }
+      .left span {
+        padding: 0 14px;
+        font-weight: 500;
+      }
+      /* The view switcher: one layer of white icons on the accent, clipped to the thumb, so icons light up just where it lies. */
+      .views {
+        --cell: 35px;
+        left: 0;
+      }
+      .views .pill {
+        position: relative;
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      .views button {
+        width: var(--cell);
+      }
+      .lit {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        background: var(--accent);
+        color: #fff;
+        pointer-events: none;
+        clip-path: inset(3px calc(100% - var(--x, 0px) - var(--cell) + 3px) 3px calc(var(--x, 0px) + 3px) round 99px);
+        transition: clip-path 0.3s cubic-bezier(0.25, 1.1, 0.4, 1);
+      }
+      .lit span {
+        display: grid;
+        place-items: center;
+        width: var(--cell);
+      }
+      .dragging .lit {
+        transition: none;
+      }
+      /* An inactive window: ink faded, the thumb without its colour. */
+      [data-idle] .bar button,
+      [data-idle] .bar summary,
+      [data-idle] .bar a,
+      [data-idle] .bar .name {
+        color: color-mix(in srgb, var(--text) 60%, transparent);
+      }
+      [data-idle] .lit {
+        background: color-mix(in srgb, var(--text) 62%, var(--paper));
+        color: var(--paper);
+      }
+      .right {
+        right: 12px;
+      }
+      body:not([data-now="source"], [data-now="windows"]) .right .pill,
+      [data-now="pdf"] .bar .pill {
+        --accent: var(--page-accent);
+        --paper: #ffffff;
+        --text: #333333;
+        --line: rgb(0 0 0 / 0.1);
+        --pill: rgb(246 245 243 / 0.9);
+      }
+      .play svg {
+        width: 15px;
+        height: 15px;
+        fill: currentColor;
+      }
+      body .right .play.stale {
+        background: var(--command);
+        color: var(--paper);
+      }
+
+      .source {
+        background: var(--paper);
+      }
+      .sheet {
+        position: relative;
+        display: grid;
+        min-height: 100%;
+        padding: 74px 20px 60px 56px;
+        background: var(--grain) 0 0 / 256px;
+        font:
+          14px/1.65 "Paper Mono",
+          ui-monospace,
+          Menlo,
+          monospace;
+        font-variant-ligatures: none;
+        tab-size: 2;
+      }
+      .sheet > * {
+        grid-area: 1 / 1;
+        margin: 0;
+        font: inherit;
+        white-space: pre-wrap;
+        overflow-wrap: break-word;
+        word-break: normal;
+        letter-spacing: 0;
+      }
+      .sheet pre {
+        pointer-events: none;
+        z-index: 1;
+        counter-reset: n;
+      }
+      .sheet textarea {
+        display: block;
+        width: 100%;
+        height: 100%;
+        resize: none;
+        overflow: hidden;
+        outline: 0;
+        color: transparent;
+        caret-color: var(--command);
+      }
+      .sheet pre div {
+        position: relative;
+        min-height: 1.65em;
+      }
+      .sheet pre div::before {
+        counter-increment: n;
+        content: counter(n);
+        position: absolute;
+        right: calc(100% + 16px);
+        font-size: 12px;
+        line-height: 23px;
+        color: var(--comment);
+      }
+      .sheet pre div.env::after {
+        content: "";
+        position: absolute;
+        inset: 0 auto 0 -9px;
+        border-left: 1px solid color-mix(in srgb, var(--environment) 45%, transparent);
+      }
+      .sheet pre div.sec::after {
+        content: "";
+        position: absolute;
+        inset: -0.3em 0 auto;
+        border-top: 1px solid color-mix(in srgb, var(--text) 25%, transparent);
+      }
+      .c {
+        color: var(--command);
+      }
+      .e {
+        color: var(--environment);
+      }
+      .m {
+        color: var(--math);
+      }
+      .b {
+        color: var(--brace);
+      }
+      .k {
+        color: var(--comment);
+      }
+      .h {
+        color: var(--heading);
+        font-weight: 600;
+      }
+
+      /* Leaf's other schemes, from the same file. Only Paper has a texture. */
+      [data-colors] {
+        --grain: none;
+        --side: rgb(0 0 0 / 0.03);
+        --pill: color-mix(in srgb, var(--paper) 94%, #888);
+        --chosen: var(--command);
+        --on-chosen: var(--paper);
+      }
+      [data-theme="dark"][data-colors] {
+        --side: rgb(46 46 46 / 0.55);
+        --pill: color-mix(in srgb, var(--paper) 86%, #aaa);
+      }
+      [data-colors="classic"] {
+        --paper: #ffffff;
+        --text: #1f1f1f;
+        --command: #0559d2;
+        --environment: #8831b3;
+        --math: #b02b27;
+        --brace: #5f5f5f;
+        --comment: #357a3a;
+        --heading: #000000;
+        --selection: #d1e7ff;
+      }
+      [data-theme="dark"][data-colors="classic"] {
+        --paper: #1e1e1e;
+        --text: #dedede;
+        --command: #74b7fb;
+        --environment: #d79bf2;
+        --math: #faa178;
+        --brace: #b2b2b2;
+        --comment: #8dbf87;
+        --heading: #ffffff;
+        --selection: #385676;
+      }
+      [data-colors="seaside"] {
+        --paper: #dff5ff;
+        --text: #395367;
+        --command: #2f73a2;
+        --environment: #177a75;
+        --math: #9a6025;
+        --brace: #5b707b;
+        --comment: #547275;
+        --heading: #193e5a;
+        --selection: #f6e5bd;
+      }
+      [data-theme="dark"][data-colors="seaside"] {
+        --paper: #1e3c4f;
+        --text: #d4e4ee;
+        --command: #7ec4f1;
+        --environment: #75d1c5;
+        --math: #e6bd7c;
+        --brace: #a6b8c2;
+        --comment: #9bbbc1;
+        --heading: #e4f3f9;
+        --selection: #31596b;
+      }
+      [data-colors="coral"] {
+        --paper: #ffeeeb;
+        --text: #5a373a;
+        --command: #c33f2c;
+        --environment: #13797e;
+        --math: #8959aa;
+        --brace: #7f6867;
+        --comment: #82685a;
+        --heading: #4c1b24;
+        --selection: #ffe2cb;
+      }
+      [data-theme="dark"][data-colors="coral"] {
+        --paper: #3e1e22;
+        --text: #efdfdc;
+        --command: #fe9984;
+        --environment: #77cfcf;
+        --math: #cda8ef;
+        --brace: #c5b0af;
+        --comment: #c9b0a2;
+        --heading: #ffebe5;
+        --selection: #6c484d;
+      }
+      [data-colors="picnic"] {
+        --paper: #fff6d5;
+        --text: #4c382d;
+        --command: #31802a;
+        --environment: #cc3b27;
+        --math: #2970c9;
+        --brace: #7c6d5d;
+        --comment: #7b6e59;
+        --heading: #43241c;
+        --selection: #ffe4e3;
+      }
+      [data-theme="dark"][data-colors="picnic"] {
+        --paper: #202642;
+        --text: #eae4d5;
+        --command: #84d17c;
+        --environment: #ff9989;
+        --math: #80bdfb;
+        --brace: #bcb4a6;
+        --comment: #bbb4a1;
+        --heading: #faf0d2;
+        --selection: #465375;
+      }
+      [data-colors="fern"] {
+        --paper: #e9fae5;
+        --text: #2e4636;
+        --command: #327e3c;
+        --environment: #996432;
+        --math: #337798;
+        --brace: #647466;
+        --comment: #6c725b;
+        --heading: #133621;
+        --selection: #d6f3bf;
+      }
+      [data-theme="dark"][data-colors="fern"] {
+        --paper: #1e3a2d;
+        --text: #dce6da;
+        --command: #86cf8b;
+        --environment: #e4b478;
+        --math: #80c6e1;
+        --brace: #aab8ac;
+        --comment: #b1b89f;
+        --heading: #eaf5e0;
+        --selection: #435b48;
+      }
+      [data-colors="blossom"] {
+        --paper: #ffecf2;
+        --text: #4e3343;
+        --command: #bc3d75;
+        --environment: #327b41;
+        --math: #4f69b6;
+        --brace: #7c6770;
+        --comment: #7a6778;
+        --heading: #481c33;
+        --selection: #ffdbea;
+      }
+      [data-theme="dark"][data-colors="blossom"] {
+        --paper: #391f2f;
+        --text: #ecdfe4;
+        --command: #fa98bc;
+        --environment: #8cd195;
+        --math: #96b8f5;
+        --brace: #c1b0b7;
+        --comment: #c0b0c1;
+        --heading: #ffeaf1;
+        --selection: #68495a;
+      }
+      [data-colors="lavender"] {
+        --paper: #f4edff;
+        --text: #413b55;
+        --command: #7a5abd;
+        --environment: #397862;
+        --math: #ad4c6c;
+        --brace: #6e6a7d;
+        --comment: #666b81;
+        --heading: #322755;
+        --selection: #e9deff;
+      }
+      [data-theme="dark"][data-colors="lavender"] {
+        --paper: #2c2440;
+        --text: #e4e0ed;
+        --command: #c4a8f8;
+        --environment: #90ceb2;
+        --math: #f19caf;
+        --brace: #b6b3c2;
+        --comment: #afb4c9;
+        --heading: #f2edff;
+        --selection: #564d71;
+      }
+
+      details {
+        position: relative;
+      }
+      summary {
+        display: grid;
+        place-items: center;
+        width: 40px;
+        list-style: none;
+        cursor: pointer;
+      }
+      summary.pill {
+        justify-content: center;
+      }
+      summary::-webkit-details-marker {
+        display: none;
+      }
+      .menu {
+        position: absolute;
+        top: calc(100% + 8px);
+        right: 0;
+        width: 176px;
+        padding: 6px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: var(--paper);
+        color: var(--text);
+        box-shadow: 0 12px 32px -8px rgb(0 0 0 / 0.35);
+      }
+      .menu fieldset {
+        margin: 0;
+        padding: 0;
+        border: 0;
+      }
+      .menu fieldset + fieldset {
+        margin-top: 6px;
+        padding-top: 6px;
+        border-top: 1px solid var(--line);
+      }
+      .menu legend {
+        float: left;
+        width: 100%;
+        padding: 4px 8px;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--comment);
+      }
+      .menu label {
+        position: relative;
+        display: block;
+        clear: both;
+        padding: 5px 8px 5px 28px;
+        border-radius: 6px;
+        cursor: pointer;
+      }
+      .menu label:hover {
+        background: color-mix(in srgb, var(--text) 8%, transparent);
+      }
+      .menu label:has(:focus-visible) {
+        outline: 2px solid var(--command);
+        outline-offset: -2px;
+      }
+      .menu input {
+        position: absolute;
+        opacity: 0;
+      }
+      .menu label:has(:checked)::before {
+        content: "✓";
+        position: absolute;
+        left: 9px;
+      }
+
+      /* The page is white in both themes, as in the app. */
+      .pdf {
+        color-scheme: light;
+        background: #fff;
+        color: #000;
+        --command: #2b528b;
+        --selection: #f8ecb3;
+      }
+      /* The page zooms with its pane, as in the app, so its lines break alike at either width. */
+      .pdf {
+        scrollbar-gutter: stable;
+        container-type: inline-size;
+      }
+      main {
+        max-width: 34em;
+        margin: 0 auto;
+        padding: clamp(88px, 15vh, 150px) 1.65em 72px;
+        font:
+          17px/1.42 "LM",
+          "Latin Modern Roman",
+          "CMU Serif",
+          Georgia,
+          serif;
+        text-wrap: pretty;
+      }
+      @media (min-width: 721px) {
+        main {
+          font-size: clamp(15px, calc((100cqw - 12px) / 34), 17px);
+        }
+      }
+      main h1 {
+        margin: 0;
+        font-size: 1.75em;
+        font-weight: 400;
+        line-height: 1.2;
+        text-align: center;
+      }
+      main .author {
+        margin: 0.7em 0 2.2em;
+        text-align: center;
+      }
+      main h2 {
+        display: flex;
+        gap: 1em;
+        margin: 1.7em 0 0.55em;
+        font-size: 1.2em;
+        font-weight: 700;
+        line-height: 1.25;
+      }
+      main p {
+        margin: 0 0 0.6em;
+      }
+      main a {
+        color: var(--command);
+        text-decoration: none;
+      }
+      main a:hover {
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+      main .author a {
+        color: inherit;
+      }
+      main .eq {
+        display: grid;
+        grid-template-columns: 2em 1fr 2em;
+        margin: 0.9em 0;
+        text-align: center;
+      }
+      main .eq span:last-child {
+        text-align: right;
+      }
+      main sup,
+      main sub {
+        font-size: 0.7em;
+        line-height: 0;
+      }
+      .tex {
+        letter-spacing: -0.05em;
+      }
+      .tex sub {
+        font-size: 1em;
+        vertical-align: -0.22em;
+        margin: 0 -0.06em 0 -0.1em;
+      }
+      .tex sup {
+        font-size: 0.7em;
+        vertical-align: 0.25em;
+        margin: 0 -0.1em 0 -0.3em;
+      }
+      .flash {
+        animation: flash 1.5s ease-out;
+      }
+      @keyframes flash {
+        0%,
+        45% {
+          background-color: var(--selection);
+          box-shadow: 0 0 0 4px var(--selection);
+        }
+      }
+
+      body.wide {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      body.wide nav {
+        display: none;
+      }
+      /* The accent: each command colour's hue, made vivid as Leaf does. Over the white page, always the light one. */
+      :root[data-colors="classic"] {
+        --accent: #2177ff;
+        --page-accent: #2177ff;
+      }
+      :root[data-theme="dark"][data-colors="classic"] {
+        --accent: #0289ea;
+      }
+      :root {
+        --accent: #0578ff;
+        --page-accent: #0578ff;
+      }
+      :root[data-theme="dark"] {
+        --accent: #1183fa;
+      }
+      :root[data-colors="seaside"] {
+        --accent: #0188cd;
+        --page-accent: #0188cd;
+      }
+      :root[data-theme="dark"][data-colors="seaside"] {
+        --accent: #0190ce;
+      }
+      :root[data-colors="coral"] {
+        --accent: #e62f16;
+        --page-accent: #e62f16;
+      }
+      :root[data-theme="dark"][data-colors="coral"] {
+        --accent: #e5462a;
+      }
+      :root[data-colors="picnic"] {
+        --accent: #139b02;
+        --page-accent: #139b02;
+      }
+      :root[data-theme="dark"][data-colors="picnic"] {
+        --accent: #20a215;
+      }
+      :root[data-colors="fern"] {
+        --accent: #019b31;
+        --page-accent: #019b31;
+      }
+      :root[data-theme="dark"][data-colors="fern"] {
+        --accent: #03a233;
+      }
+      :root[data-colors="blossom"] {
+        --accent: #dd2b82;
+        --page-accent: #dd2b82;
+      }
+      :root[data-theme="dark"][data-colors="blossom"] {
+        --accent: #dd4288;
+      }
+      :root[data-colors="lavender"] {
+        --accent: #9057f1;
+        --page-accent: #9057f1;
+      }
+      :root[data-theme="dark"][data-colors="lavender"] {
+        --accent: #9a61ea;
+      }
+
+      [data-now="source"] .detail,
+      [data-now="windows"] .detail,
+      [data-now="pdf"] .detail {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      [data-now="source"] .window,
+      [data-now="pdf"] .source,
+      [data-now="windows"][data-closed] .window {
+        display: none;
+      }
+      /* PDF Only has no sidebar, nor its button; leaving it brings them back. */
+      body[data-now="pdf"] {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      [data-now="pdf"] nav,
+      [data-now="pdf"] .left .toggle {
+        display: none;
+      }
+      .detail {
+        overflow: hidden;
+      }
+      /* On the way from one view to another (see change()): what goes holds its place, under the PDF. */
+      .leaving {
+        position: fixed;
+        z-index: 0;
+        top: 0;
+        bottom: 0;
+        display: block !important;
+      }
+      nav.leaving {
+        z-index: 1;
+      }
+      .window.sweeping {
+        position: fixed;
+        z-index: 1;
+        inset: 0;
+        display: grid !important;
+        overflow: hidden;
+      }
+      .moving .pane {
+        scroll-behavior: auto;
+      }
+      .moving .pill {
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+      }
+      .detail {
+        background: var(--grain) 0 0 / 256px;
+      }
+
+      /* Dark themes as Leaf shows them by default (its Light background): the panes are see-through, so the
+         blurred desktop lifts each theme's colour. Here a soft glow in the theme's own hues stands in for it. */
+      [data-theme="dark"] body {
+        --lift: rgb(255 255 255 / 0.067);
+        background:
+          radial-gradient(75vmax 60vmax at 12% 0%, color-mix(in srgb, var(--command) 11%, transparent), transparent),
+          radial-gradient(70vmax 60vmax at 62% 105%, color-mix(in srgb, var(--environment) 9%, transparent), transparent), var(--paper);
+      }
+      [data-theme="dark"]:not([data-colors]) body {
+        background:
+          radial-gradient(75vmax 60vmax at 12% 0%, color-mix(in srgb, var(--command) 11%, transparent), transparent),
+          radial-gradient(70vmax 60vmax at 62% 105%, color-mix(in srgb, var(--environment) 9%, transparent), transparent),
+          linear-gradient(var(--lift), var(--lift)),
+          var(--grain) 0 0 / 256px;
+      }
+      [data-theme="dark"] :is(.source, .sheet, .detail) {
+        background: none;
+      }
+      [data-theme="dark"] nav {
+        background: rgb(46 46 46 / 0.4);
+      }
+
+      /* The PDF's side; in Separate Windows, a window of its own over the source: moved by its title bar, sized by its corner. */
+      .window {
+        display: grid;
+        min-height: 0;
+        grid-template-rows: minmax(0, 1fr);
+      }
+      .title {
+        display: none;
+      }
+      [data-now="windows"] .window {
+        position: absolute;
+        z-index: 3;
+        top: 72px;
+        right: 28px;
+        width: min(480px, 56%);
+        height: calc(100% - 112px);
+        min-width: 300px;
+        min-height: 220px;
+        max-width: 100%;
+        max-height: 100%;
+        grid-template-rows: auto minmax(0, 1fr);
+        overflow: hidden;
+        resize: both;
+        border-radius: 12px;
+        background: var(--paper);
+        box-shadow:
+          0 0 0 1px var(--line),
+          0 24px 60px -12px rgb(0 0 0 / 0.45),
+          0 4px 14px rgb(0 0 0 / 0.16);
+      }
+      [data-now="windows"] .title {
+        display: flex;
+        align-items: center;
+        height: 38px;
+        padding: 0 12px;
+        border-bottom: 1px solid var(--line);
+        font-weight: 600;
+        cursor: default;
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      .title span {
+        flex: 1;
+        padding-right: 24px;
+        text-align: center;
+      }
+      .title button {
+        display: grid;
+        place-items: center;
+        width: 24px;
+        height: 24px;
+      }
+      .title button::before {
+        content: "";
+        width: 13px;
+        height: 13px;
+        border-radius: 50%;
+        background: #ff5f57;
+        box-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 0.2);
+      }
+      [data-idle] .title button::before {
+        background: color-mix(in srgb, var(--text) 25%, transparent);
+      }
+      [data-now="windows"] main {
+        padding-top: 48px;
+      }
+      @media (max-width: 1000px) {
+        body {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        nav,
+        .left .toggle {
+          display: none;
+        }
+      }
+      @media (max-width: 720px) {
+        body:not([data-now]) .detail {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        body:not([data-now]) .source,
+        .left,
+        .views [data-for="wide"] {
+          display: none;
+        }
+        .views {
+          --cell: 42px;
+        }
+        .pill {
+          height: 40px;
+        }
+        .pill button,
+        .pill a,
+        button.pill {
+          height: 38px;
+          line-height: 38px;
+        }
+        .menu label {
+          padding-top: 9px;
+          padding-bottom: 9px;
+        }
+        .sheet {
+          padding-left: 44px;
+          padding-right: 14px;
+          font-size: 16px;
+        }
+        .sheet pre div::before {
+          right: calc(100% + 10px);
+          line-height: 26px;
+        }
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .pane {
+          scroll-behavior: smooth;
+        }
+      }
+    </style> </head> <body> <nav aria-label="Project"> <div class="brand"> <img src="/assets/leaf/icon.webp" width="256" height="256" alt="">Leaf</div> <h2>Files</h2> <button type="button" data-to="pdf"> <svg viewbox="0 0 18 18"><path d="M4 2h7l3 3v11H4zM6.5 6.5h3M6.5 9.5h5M6.5 12.5h5"></path></svg>leaf.pdf </button> <button type="button" data-to="source" aria-current="true"> <svg viewbox="0 0 18 18"><path d="M4 2h7l3 3v11H4zM11 2v3h3"></path></svg>leaf.tex<i aria-hidden="true">★</i> </button> <h2>Outline</h2> <ol id="outline"></ol> </nav> <div class="detail"> <div class="bar left"> <button type="button" class="pill toggle" aria-label="Show or hide the sidebar"> <svg viewbox="0 0 18 18"> <rect x="2" y="3" width="14" height="12" rx="2.5"></rect> <path d="M7 3v12"></path> </svg> </button> <div class="pill name"><span>leaf.tex</span></div> </div> <div class="bar views"> <div class="pill" role="group" aria-label="View"> <button type="button" data-to="source" aria-label="Editor Only" title="Editor Only (⌥⌘1)"> <svg viewbox="0 0 18 18"><path d="M4 2h10v14H4zM6.5 6h5M6.5 9h5M6.5 12h3"></path></svg> </button> <button type="button" data-to="split" data-for="wide" aria-label="Editor and PDF" title="Editor and PDF (⌥⌘2)"> <svg viewbox="0 0 18 18"> <rect x="1.5" y="3" width="15" height="12" rx="1.5"></rect> <path d="M9 3v12"></path> </svg> </button> <button type="button" data-to="pdf" aria-label="PDF Only" title="PDF Only (⌥⌘3)"> <svg viewbox="0 0 18 18"><path d="M4 2h10v14H4zM6.5 5h2M6.5 7.5h2M11 5h.5M6.5 12.5l1.8-2 1.2 1 1-1 1 2z"></path></svg> </button> <button type="button" data-to="windows" data-for="wide" aria-label="Separate Windows" title="Separate Windows (⌥⌘4)"> <svg viewbox="0 0 18 18"> <path d="M4.5 11.5H3A1.5 1.5 0 0 1 1.5 10V4.5A1.5 1.5 0 0 1 3 3h8.5A1.5 1.5 0 0 1 13 4.5V6"></path> <rect x="5" y="6.5" width="11.5" height="8.5" rx="1.5"></rect> </svg> </button> <div class="lit" aria-hidden="true"></div> </div> </div> <div class="bar right"> <div class="pill"><a href="https://github.com/subhophy/leaf" rel="external nofollow noopener" target="_blank">GitHub</a></div> <details class="look"> <summary class="pill" aria-label="Appearance" title="Appearance"> <svg viewbox="0 0 18 18"> <path d="M9 2a7 7 0 1 0 0 14c1.3 0 1.7-.9 1.3-1.9-.5-1.2.2-2.3 1.5-2.3H13.5A2.5 2.5 0 0 0 16 9.2C16 5.2 12.9 2 9 2z"></path> <path d="M5.5 9.2v.01M7 5.9v.01M10.7 5.6v.01M13 8v.01" stroke-width="2"></path> </svg> </summary> <div class="menu"> <fieldset> <legend>Theme</legend> <label><input type="radio" name="theme" value="system">Match System</label> <label><input type="radio" name="theme" value="light">Light</label> <label><input type="radio" name="theme" value="dark">Dark</label> </fieldset> <fieldset> <legend>Colors</legend> <label><input type="radio" name="colors" value="classic">Classic</label> <label><input type="radio" name="colors" value="paper">Paper</label> <label><input type="radio" name="colors" value="seaside">Seaside</label> <label><input type="radio" name="colors" value="coral">Coral</label> <label><input type="radio" name="colors" value="picnic">Picnic</label> <label><input type="radio" name="colors" value="fern">Fern</label> <label><input type="radio" name="colors" value="blossom">Blossom</label> <label><input type="radio" name="colors" value="lavender">Lavender</label> </fieldset> </div> </details> <button type="button" class="pill play" aria-label="Typeset" title="Typeset (⌘B)"> <svg viewbox="0 0 18 18"><path d="M5 3l10 6-10 6z"></path></svg> </button> </div> <div class="pane source"> <div class="sheet"> <textarea aria-label="LaTeX source of this page" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off">
+% This page is its own source. Edit it, then press ▶.
+\documentclass{article}
+\usepackage[colorlinks]{hyperref}
+\title{Leaf}
+\author{\href{https://subhophy.github.io}{Subhobrata Chatterjee}}
+
+\begin{document}
+\maketitle
+
+Leaf is a quiet \LaTeX{} editor for the Mac. It works offline and keeps your Overleaf projects in sync.
+
+\href{https://github.com/subhophy/leaf}{View Leaf on GitHub}
+
+\section{Write anywhere}
+A project is a folder on your Mac. If $L$ is what each file holds now and $B$ what it held at the last sync, Leaf has only
+\begin{equation}
+  \{\, p : L(p) \neq B(p) \,\}
+\end{equation}
+to send when you are back online. If a file changed on both sides, you choose what to keep.
+
+\section{Jump to the line}
+% It works here too.
+⌘-click the source or the page to land on the matching line in the other.
+
+\section{Fix errors in place}
+Errors are marked where \TeX{} stopped, with its explanation and a fix where one is clear.
+
+\section{Get Leaf}
+Leaf is free and open source. \href{https://github.com/subhophy/leaf#build-and-run}{Build it from source} on macOS~14 or later. It is an independent project, not affiliated with Overleaf.
+
+\end{document}
+</textarea> </div> </div> <div class="window"> <div class="title"> <button type="button" aria-label="Close the PDF window"></button><span>leaf.pdf</span> </div> <div class="pane pdf"> <main> <h1>Leaf</h1> <p class="author"><a href="https://subhophy.github.io">Subhobrata Chatterjee</a></p> <p>Leaf is a quiet LaTeX editor for the Mac. It works offline and keeps your Overleaf projects in sync.</p> <p><a href="https://github.com/subhophy/leaf" rel="external nofollow noopener" target="_blank">View Leaf on GitHub</a></p> <h2>Write anywhere</h2> <p> A project is a folder on your Mac. Offline edits are sent when you are back online. If a file changed on both sides, you choose what to keep. </p> <h2>Jump to the line</h2> <p>⌘-click the source or the page to land on the matching line in the other.</p> <h2>Fix errors in place</h2> <p>Errors are marked where TeX stopped, with its explanation and a fix where one is clear.</p> <h2>Get Leaf</h2> <p> Leaf is free and open source. <a href="https://github.com/subhophy/leaf#build-and-run" rel="external nofollow noopener" target="_blank">Build it from source</a> on macOS 14 or later. It is an independent project, not affiliated with Overleaf. </p> </main> </div> </div> </div> <script>
+      {
+        const $ = (s) => document.querySelector(s);
+        const $$ = (s) => [...document.querySelectorAll(s)];
+        const body = document.body;
+        const pre = $("pre");
+        const area = $("textarea");
+        const page = $("main");
+        const play = $(".play");
+        const small = matchMedia("(max-width: 720px)");
+        const esc = (s) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+
+        /* Highlighting: Leaf's own rules, in its order; later rules win. */
+        const rules = [
+          [/(?<!\\)\$(?:\\.|[^$\\])+?\$/g, "m"],
+          [/\\[A-Za-z@]+\*?|\\[^A-Za-z@\s]/g, "c"],
+          [/[{}[\]]/g, "b"],
+          [/(?<=\\(?:begin|end)\{)[^}]*/g, "e"],
+          [/(?<=\\section\*?\{)[^}]*/g, "h"],
+          [/(?<!\\)%.*/g, "k"],
+        ];
+        const paint = () => {
+          let env = false;
+          pre.innerHTML = area.value
+            .split("\n")
+            .map((line) => {
+              const kinds = Array(line.length).fill("");
+              for (const [re, kind] of rules) for (const hit of line.matchAll(re)) kinds.fill(kind, hit.index, hit.index + hit[0].length);
+              let html = "";
+              for (let i = 0, j; i < line.length; i = j) {
+                for (j = i + 1; j < line.length && kinds[j] === kinds[i]; j++);
+                const part = esc(line.slice(i, j));
+                html += kinds[i] ? `<span class="${kinds[i]}">${part}</span>` : part;
+              }
+              const kind = /^\\section/.test(line) ? "sec" : "";
+              if (/\\begin\{equation\}/.test(line)) env = true;
+              const guide = env ? " env" : "";
+              if (/\\end\{equation\}/.test(line)) env = false;
+              return `<div class="${kind}${guide}">${html || " "}</div>`;
+            })
+            .join("");
+        };
+
+        /* A pocket TeX: just enough to typeset this page. */
+        const symbols = {
+          neq: "≠",
+          ne: "≠",
+          cdots: "⋯",
+          ldots: "…",
+          alpha: "α",
+          beta: "β",
+          pi: "π",
+          psi: "ψ",
+          hbar: "ℏ",
+          omega: "ω",
+          infty: "∞",
+          in: "∈",
+          to: "→",
+          leq: "≤",
+          geq: "≥",
+          times: "×",
+          ",": "\u2009",
+          "{": "{",
+          "}": "}",
+          quad: "\u2003",
+        };
+        const math = (s) =>
+          esc(s.trim())
+            .replace(/\\([A-Za-z]+|[^A-Za-z])\s*/g, (all, n) => symbols[n] ?? esc(n))
+            .replace(/ +/g, "")
+            .replace(/([=:≠≤≥∈→+])/g, "\u2005$1\u2005")
+            .replace(/\s*\u2005\s*/g, "\u2005")
+            .replace(/([\^_])(?:\{([^{}]*)\}|(\S))/g, (all, op, a, b) => (op === "^" ? `<sup>${a ?? b}</sup>` : `<sub>${a ?? b}</sub>`))
+            .replace(/&#\d+;|<\/?su[bp]>|[A-Za-zα-ω]+/g, (t) => (/^[&<]/.test(t) ? t : `<i>${t}</i>`));
+        const text = (s) =>
+          s
+            .split(/((?<!\\)\$[^$]+\$)/)
+            .map((part) => {
+              if (/^\$.+\$$/.test(part)) return math(part.slice(1, -1));
+              let html = esc(part)
+                .replace(/\\LaTeX(\{\}|\s*)/g, '<span class="tex">L<sup>A</sup>T<sub>E</sub>X</span>')
+                .replace(/\\TeX(\{\}|\s*)/g, '<span class="tex">T<sub>E</sub>X</span>')
+                .replace(/\\([%$_{}]|&#38;)/g, "$1")
+                .replace(/~/g, "\u00a0")
+                .replace(/---/g, "—")
+                .replace(/--/g, "–")
+                .replace(/``/g, "“")
+                .replace(/''/g, "”")
+                .replace(/'/g, "’");
+              html = html.replace(/\\href\{(https?:[^{}]*)\}\{([^{}]*)\}/g, '<a href="$1">$2</a>');
+              return html.replace(/\\(?:emph|textit)\{([^{}]*)\}/g, "<i>$1</i>").replace(/\\textbf\{([^{}]*)\}/g, "<b>$1</b>");
+            })
+            .join("");
+        const typeset = () => {
+          const lines = area.value.split("\n").map((l) => l.replace(/(?<!\\)%.*/, (c) => (c ? "\0" : c)));
+          const all = lines.join("\n");
+          const arg = (name) => (all.match(new RegExp(`\\\\${name}\\{((?:[^{}]|\\{[^{}]*\\})*)\\}`)) || [])[1];
+          const out = [];
+          const toc = [];
+          let para = [];
+          let from = 0;
+          let equations = 0;
+          const flush = () => {
+            if (para.length) out.push(`<p data-l="${from}">${text(para.join(" "))}</p>`);
+            para = [];
+          };
+          const start = lines.findIndex((l) => l.includes("\\begin{document}"));
+          for (let i = start + 1; i < lines.length; i++) {
+            const line = lines[i];
+            const section = line.match(/^\s*\\section\{([^{}]*)\}/);
+            if (line === "\0") continue;
+            if (/\\end\{document\}/.test(line)) break;
+            if (/^\s*\\maketitle/.test(line)) {
+              flush();
+              out.push(`<h1 data-l="${lines.findIndex((l) => l.startsWith("\\title"))}">${text(arg("title") || "")}</h1>`);
+              out.push(`<p class="author" data-l="${lines.findIndex((l) => l.startsWith("\\author"))}">${text(arg("author") || "")}</p>`);
+            } else if (section) {
+              flush();
+              toc.push([i, section[1]]);
+              out.push(`<h2 data-l="${i}"><span>${toc.length}</span>${text(section[1])}</h2>`);
+            } else if (/^\s*\\begin\{equation\}/.test(line)) {
+              flush();
+              const at = i;
+              const inner = [];
+              while (++i < lines.length && !/\\end\{equation\}/.test(lines[i])) inner.push(lines[i]);
+              out.push(`<div class="eq" data-l="${at}"><span></span><span>${math(inner.join(" "))}</span><span>(${++equations})</span></div>`);
+            } else if (line.trim()) {
+              if (!para.length) from = i;
+              para.push(line.replace("\0", "").trim());
+            } else flush();
+          }
+          flush();
+          page.innerHTML = out.join("\n");
+          $("#outline").innerHTML = toc.map(([l, t]) => `<li><a href="#" data-l="${l}">${text(t)}</a></li>`).join("");
+          play.classList.remove("stale");
+        };
+
+        /* Views, as in Leaf: Editor Only, Editor and PDF, PDF Only, and the PDF in a window of its own over the source. */
+        const detail = $(".detail");
+        const views = $(".views");
+        const slider = $(".views .pill");
+        const lit = $(".lit");
+        const sheet = $(".window");
+        const panes = [$(".source"), sheet];
+        const still = matchMedia("(prefers-reduced-motion: reduce)");
+        let wanted = "split";
+        const current = () => (small.matches && wanted !== "source" ? "pdf" : wanted);
+        const segments = () => $$(".views button").filter((b) => b.offsetWidth);
+        const shown = (el) => el.offsetWidth > 0;
+
+        /* Where the switcher rests: centred in the room between its neighbours, over the first pane
+           with space for it and 24px of air on either side, never across the edge between two panes. */
+        const place = () => {
+          const air = 24;
+          const bar = $(".left");
+          const lead = shown(bar) ? bar.offsetLeft + bar.offsetWidth : 0;
+          const trail = $(".right").offsetLeft;
+          const width = views.offsetWidth;
+          const free = panes
+            .filter((p) => shown(p) && !p.classList.contains("leaving") && (p !== sheet || current() !== "windows"))
+            .map((p) => [Math.max(p.offsetLeft, lead) + air, Math.min(p.offsetLeft + p.offsetWidth, trail) - air]);
+          const rooms = free.map(([from, to]) => to - from);
+          const home = Math.max(
+            rooms.findIndex((r) => r >= width),
+            0
+          );
+          views.style.visibility = rooms[home] >= width ? "" : "hidden";
+          views.style.left = `${Math.round((free[home][0] + free[home][1] - width) / 2)}px`;
+        };
+
+        /* What moves glides there on Leaf's spring: critically damped, no bounce, at rest in 0.45s. */
+        const decay = (x) => (1 + x) * Math.exp(-x);
+        const spring = Array.from({ length: 28 }, (_, i) => (decay((9.23 * i) / 27) - decay(9.23)) / (1 - decay(9.23)));
+        const nav = $("nav");
+        const paper = $(".pdf");
+        let run = 0;
+        let rescroll = null;
+        const settle = () => {
+          [views, nav, $(".name"), ...panes, page].forEach((el) => {
+            el.getAnimations().forEach((a) => a.cancel());
+            if (el.classList.contains("leaving")) el.removeAttribute("style");
+            el.classList.remove("leaving", "sweeping");
+          });
+          page.style.transformOrigin = "";
+          body.classList.remove("moving");
+          if (rescroll !== null) paper.scrollTop = rescroll;
+          rescroll = null;
+        };
+        /* One motion for all of it: the PDF's edge sweeps over the editor and the sidebar, which hold
+           still, while the page keeps to the middle of its pane and zooms with it. The page is laid
+           out once, at full width, and only transforms move, so nothing re-wraps on the way. */
+        const change = (apply) => {
+          const rect = (el) => shown(el) && el.getBoundingClientRect();
+          const was = body.dataset.now;
+          const sides = [nav, panes[0]];
+          const gliders = [views, $(".name")];
+          const old = new Map([...sides, ...gliders].map((el) => [el, rect(el)]));
+          const pose = () => {
+            const box = body.dataset.now !== "windows" && rect(sheet);
+            const text = box && page.getBoundingClientRect();
+            return box && { edge: box.left, middle: text.left + text.width / 2, width: text.width };
+          };
+          const from = pose();
+          run++;
+          settle();
+          const scroll = paper.scrollTop;
+          const size = () => parseFloat(getComputedStyle(page).fontSize);
+          const sizeWas = from && size();
+          apply();
+          place();
+          if (still.matches) return;
+          const now = body.dataset.now;
+          const swept = was !== now && (was === "pdf" || now === "pdf");
+          const moves = [];
+          const ride = (el, frame) => moves.push(el.animate(spring.map(frame), { duration: 450, fill: "forwards" }));
+          const glideFrom = (el, off) => Math.abs(off) > 1 && ride(el, (k) => ({ transform: `translateX(${off * k}px)` }));
+          for (const el of gliders) if (old.get(el) && shown(el)) glideFrom(el, old.get(el).left - el.getBoundingClientRect().left);
+          for (const el of sides) {
+            const before = old.get(el);
+            if (shown(el)) {
+              if (!swept) glideFrom(el, before ? before.left - el.getBoundingClientRect().left : -el.offsetWidth);
+            } else if (before) {
+              el.classList.add("leaving");
+              Object.assign(el.style, { left: `${before.left}px`, width: `${before.width}px` });
+              if (!swept) ride(el, (k) => ({ transform: `translateX(${-before.width * (1 - k)}px)` }));
+            }
+          }
+          const to = pose();
+          if (now === "windows") {
+            if (shown(sheet)) sheet.animate([{ opacity: 0, transform: "scale(0.96)" }, {}], { duration: 220, easing: "ease-out" });
+          } else if ((from || to) && !(from && to && Math.abs(from.edge - to.edge) < 1)) {
+            const sizeEnd = to && size();
+            sheet.classList.add("sweeping");
+            const full = page.getBoundingClientRect();
+            const middle = full.left + full.width / 2;
+            const top = parseFloat(getComputedStyle(page).paddingTop);
+            /* The same line stays at the top of the window at either size. */
+            const zoomed = (y, ratio) => (y > top ? top + (y - top) * ratio : y);
+            const wide = size();
+            const y = zoomed(scroll, sizeWas ? wide / sizeWas : 1);
+            paper.scrollTop = y;
+            if (to) rescroll = zoomed(y, sizeEnd / wide);
+            page.style.transformOrigin = `50% ${Math.max(y, top)}px`;
+            const away = { edge: innerWidth, middle: innerWidth + middle / 2, width: full.width };
+            const a = from || away;
+            const b = to || away;
+            const at = (key, k) => b[key] + (a[key] - b[key]) * k;
+            ride(sheet, (k) => ({ transform: `translateX(${at("edge", k)}px)` }));
+            ride(page, (k) => ({ transform: `translateX(${at("middle", k) - at("edge", k) - middle}px) scale(${at("width", k) / full.width})` }));
+          }
+          if (!moves.length) return settle();
+          body.classList.add("moving");
+          const mine = run;
+          Promise.all(moves.map((m) => m.finished)).then(
+            () => mine === run && settle(),
+            () => {}
+          );
+        };
+
+        const mark = () => {
+          const view = current();
+          body.dataset.now = view;
+          $$(".views button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.to === view));
+          $$("nav button").forEach((b) => b.setAttribute("aria-current", b.dataset.to === (view === "pdf" ? "pdf" : "source")));
+          $(".name span").textContent = view === "pdf" ? "leaf.pdf" : "leaf.tex";
+          const cells = segments();
+          lit.innerHTML = cells.map((b) => `<span>${b.innerHTML}</span>`).join("");
+          slide(cells.findIndex((b) => b.dataset.to === view) * cells[0].offsetWidth);
+        };
+        const slide = (x) => slider.style.setProperty("--x", `${x}px`);
+        const show = (view) => {
+          change(() => {
+            wanted = view;
+            delete body.dataset.closed;
+            sheet.removeAttribute("style");
+            mark();
+          });
+        };
+
+        /* The thumb can be dragged: the view changes where it is let go, as a switch's does. */
+        let drag = null;
+        slider.addEventListener("pointerdown", (e) => {
+          const cells = segments();
+          const width = cells[0].offsetWidth;
+          const x = e.clientX - slider.getBoundingClientRect().left;
+          const rest = parseFloat(slider.style.getPropertyValue("--x"));
+          drag = { cells, width, start: e.clientX, grip: x >= rest && x <= rest + width ? x - rest : width / 2, x: null };
+        });
+        slider.addEventListener("pointermove", (e) => {
+          if (!drag || (drag.x === null && Math.abs(e.clientX - drag.start) < 4)) return;
+          if (drag.x === null) {
+            slider.setPointerCapture(e.pointerId);
+            slider.classList.add("dragging");
+          }
+          const x = e.clientX - slider.getBoundingClientRect().left - drag.grip;
+          drag.x = Math.min(Math.max(x, 0), (drag.cells.length - 1) * drag.width);
+          slide(drag.x);
+        });
+        const drop = (e) => {
+          const held = drag;
+          drag = null;
+          slider.classList.remove("dragging");
+          if (!held || held.x === null) return;
+          if (e.type === "pointercancel") return mark();
+          slider.addEventListener("click", (c) => c.stopPropagation(), { capture: true, once: true });
+          setTimeout(() => slider.dispatchEvent(new Event("click")));
+          show(held.cells[Math.round(held.x / held.width)].dataset.to);
+        };
+        slider.addEventListener("pointerup", drop);
+        slider.addEventListener("pointercancel", drop);
+
+        /* The PDF's window: dragged by its title bar, kept in reach; closed, choosing the view again brings it back. */
+        const title = $(".title");
+        let hold = null;
+        title.addEventListener("pointerdown", (e) => {
+          if (e.target.closest("button")) return;
+          title.setPointerCapture(e.pointerId);
+          hold = { x: e.clientX - sheet.offsetLeft, y: e.clientY - sheet.offsetTop };
+        });
+        title.addEventListener("pointermove", (e) => {
+          if (!hold) return;
+          const left = Math.min(Math.max(e.clientX - hold.x, 80 - sheet.offsetWidth), detail.clientWidth - 80);
+          const top = Math.min(Math.max(e.clientY - hold.y, 0), detail.clientHeight - 38);
+          Object.assign(sheet.style, { left: `${left}px`, top: `${top}px`, right: "auto" });
+        });
+        ["pointerup", "pointercancel"].forEach((type) => title.addEventListener(type, () => (hold = null)));
+        $(".title button").addEventListener("click", () => (body.dataset.closed = ""));
+
+        const awake = () => body.toggleAttribute("data-idle", !document.hasFocus());
+        addEventListener("focus", awake);
+        addEventListener("blur", awake);
+
+        const flash = (el) => {
+          if (!el) return;
+          el.scrollIntoView({ block: "nearest" });
+          el.classList.remove("flash");
+          void el.offsetWidth;
+          el.classList.add("flash");
+        };
+        const inPage = (line) =>
+          $$("main [data-l]")
+            .sort((a, b) => a.dataset.l - b.dataset.l)
+            .filter((b) => +b.dataset.l <= line)
+            .pop();
+        const inSource = (line) => pre.children[line];
+
+        paint();
+        typeset();
+        mark();
+        awake();
+        place();
+        small.addEventListener("change", () => {
+          mark();
+          place();
+        });
+        const sizes = new ResizeObserver(() => body.classList.contains("moving") || place());
+        [detail, $(".left"), $(".right")].forEach((el) => sizes.observe(el));
+        area.addEventListener("input", () => {
+          paint();
+          play.classList.add("stale");
+        });
+        play.addEventListener("click", () => {
+          typeset();
+          if (current() === "source") show(small.matches ? "pdf" : "split");
+        });
+        addEventListener("keydown", (e) => {
+          const digit = e.metaKey && e.altKey && /^Digit([1-4])$/.exec(e.code);
+          if (digit) {
+            e.preventDefault();
+            show(["source", "split", "pdf", "windows"][digit[1] - 1]);
+          }
+          if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "b") {
+            e.preventDefault();
+            play.click();
+          }
+        });
+        area.addEventListener("click", (e) => {
+          if (e.metaKey || e.ctrlKey) flash(inPage(area.value.slice(0, area.selectionStart).split("\n").length - 1));
+        });
+        page.addEventListener("click", (e) => {
+          const block = e.target.closest("[data-l]");
+          if (block && (e.metaKey || e.ctrlKey) && !e.target.closest("a")) flash(inSource(+block.dataset.l));
+        });
+        $("#outline").addEventListener("click", (e) => {
+          const item = e.target.closest("a");
+          if (!item) return;
+          e.preventDefault();
+          flash(inPage(+item.dataset.l));
+          flash(inSource(+item.dataset.l));
+        });
+        $$("[data-to]").forEach((b) => b.addEventListener("click", () => show(b.dataset.to)));
+        $(".toggle").addEventListener("click", () => change(() => body.classList.toggle("wide")));
+        const chooser = $(".look");
+        $$(".menu input").forEach((i) => {
+          i.checked = look[i.name] === i.value;
+          i.addEventListener("change", () => {
+            look[i.name] = i.value;
+            dress();
+            try {
+              localStorage.setItem("leaf-look", JSON.stringify(look));
+            } catch {}
+          });
+        });
+        addEventListener("pointerdown", (e) => chooser.contains(e.target) || (chooser.open = false));
+        addEventListener("keydown", (e) => {
+          if (e.key !== "Escape" || !chooser.open) return;
+          chooser.open = false;
+          chooser.firstElementChild.focus();
+        });
+      }
+    </script> </body> </html>
