@@ -87,7 +87,7 @@ permalink: /leaf/
       }
       [data-theme="dark"] {
         color-scheme: dark;
-        --paper: #202020;
+        --paper: #2f2f2f;
         --grain: url("{{ '/assets/leaf/paper-dark.webp' | relative_url }}");
         --text: #dcdbd8;
         --command: #9dbde7;
@@ -96,7 +96,7 @@ permalink: /leaf/
         --brace: #bababa;
         --comment: #b6b6b6;
         --heading: #f2f2f2;
-        --selection: #364355;
+        --selection: #4e5a69;
         --side: rgb(48 48 48 / 0.55);
         --line: rgb(255 255 255 / 0.14);
         --pill: rgb(52 52 52 / 0.9);
@@ -459,7 +459,7 @@ permalink: /leaf/
         --selection: #d1e7ff;
       }
       [data-theme="dark"][data-colors="classic"] {
-        --paper: #000000;
+        --paper: #1e1e1e;
         --text: #dedede;
         --command: #74b7fb;
         --environment: #d79bf2;
@@ -467,7 +467,7 @@ permalink: /leaf/
         --brace: #b2b2b2;
         --comment: #8dbf87;
         --heading: #ffffff;
-        --selection: #1d3f63;
+        --selection: #385676;
       }
       [data-colors="seaside"] {
         --paper: #dff5ff;
@@ -481,7 +481,7 @@ permalink: /leaf/
         --selection: #f6e5bd;
       }
       [data-theme="dark"][data-colors="seaside"] {
-        --paper: #031e2e;
+        --paper: #1e3c4f;
         --text: #d4e4ee;
         --command: #7ec4f1;
         --environment: #75d1c5;
@@ -489,7 +489,7 @@ permalink: /leaf/
         --brace: #a6b8c2;
         --comment: #9bbbc1;
         --heading: #e4f3f9;
-        --selection: #154257;
+        --selection: #31596b;
       }
       [data-colors="coral"] {
         --paper: #ffeeeb;
@@ -503,7 +503,7 @@ permalink: /leaf/
         --selection: #ffe2cb;
       }
       [data-theme="dark"][data-colors="coral"] {
-        --paper: #2c0e12;
+        --paper: #3e1e22;
         --text: #efdfdc;
         --command: #fe9984;
         --environment: #77cfcf;
@@ -511,7 +511,7 @@ permalink: /leaf/
         --brace: #c5b0af;
         --comment: #c9b0a2;
         --heading: #ffebe5;
-        --selection: #582f35;
+        --selection: #6c484d;
       }
       [data-colors="picnic"] {
         --paper: #fff6d5;
@@ -525,7 +525,7 @@ permalink: /leaf/
         --selection: #ffe4e3;
       }
       [data-theme="dark"][data-colors="picnic"] {
-        --paper: #111733;
+        --paper: #202642;
         --text: #eae4d5;
         --command: #84d17c;
         --environment: #ff9989;
@@ -533,7 +533,7 @@ permalink: /leaf/
         --brace: #bcb4a6;
         --comment: #bbb4a1;
         --heading: #faf0d2;
-        --selection: #2d3b62;
+        --selection: #465375;
       }
       [data-colors="fern"] {
         --paper: #e9fae5;
@@ -547,7 +547,7 @@ permalink: /leaf/
         --selection: #d6f3bf;
       }
       [data-theme="dark"][data-colors="fern"] {
-        --paper: #091e14;
+        --paper: #1e3a2d;
         --text: #dce6da;
         --command: #86cf8b;
         --environment: #e4b478;
@@ -555,7 +555,7 @@ permalink: /leaf/
         --brace: #aab8ac;
         --comment: #b1b89f;
         --heading: #eaf5e0;
-        --selection: #29452f;
+        --selection: #435b48;
       }
       [data-colors="blossom"] {
         --paper: #ffecf2;
@@ -569,7 +569,7 @@ permalink: /leaf/
         --selection: #ffdbea;
       }
       [data-theme="dark"][data-colors="blossom"] {
-        --paper: #29111f;
+        --paper: #391f2f;
         --text: #ecdfe4;
         --command: #fa98bc;
         --environment: #8cd195;
@@ -577,7 +577,7 @@ permalink: /leaf/
         --brace: #c1b0b7;
         --comment: #c0b0c1;
         --heading: #ffeaf1;
-        --selection: #533044;
+        --selection: #68495a;
       }
       [data-colors="lavender"] {
         --paper: #f4edff;
@@ -591,7 +591,7 @@ permalink: /leaf/
         --selection: #e9deff;
       }
       [data-theme="dark"][data-colors="lavender"] {
-        --paper: #1d1530;
+        --paper: #2c2440;
         --text: #e4e0ed;
         --command: #c4a8f8;
         --environment: #90ceb2;
@@ -599,7 +599,7 @@ permalink: /leaf/
         --brace: #b6b3c2;
         --comment: #afb4c9;
         --heading: #f2edff;
-        --selection: #3f355e;
+        --selection: #564d71;
       }
 
       details {
@@ -886,6 +886,28 @@ permalink: /leaf/
       }
       .detail {
         background: var(--grain) 0 0 / 256px;
+      }
+
+      /* Dark themes as Leaf shows them by default (its Light background): the panes are see-through, so the
+         blurred desktop lifts each theme's colour. Here a soft glow in the theme's own hues stands in for it. */
+      [data-theme="dark"] body {
+        --lift: rgb(255 255 255 / 0.067);
+        background:
+          radial-gradient(75vmax 60vmax at 12% 0%, color-mix(in srgb, var(--command) 11%, transparent), transparent),
+          radial-gradient(70vmax 60vmax at 62% 105%, color-mix(in srgb, var(--environment) 9%, transparent), transparent), var(--paper);
+      }
+      [data-theme="dark"]:not([data-colors]) body {
+        background:
+          radial-gradient(75vmax 60vmax at 12% 0%, color-mix(in srgb, var(--command) 11%, transparent), transparent),
+          radial-gradient(70vmax 60vmax at 62% 105%, color-mix(in srgb, var(--environment) 9%, transparent), transparent),
+          linear-gradient(var(--lift), var(--lift)),
+          var(--grain) 0 0 / 256px;
+      }
+      [data-theme="dark"] :is(.source, .sheet, .detail) {
+        background: none;
+      }
+      [data-theme="dark"] nav {
+        background: rgb(46 46 46 / 0.4);
       }
 
       /* The PDF's side; in Separate Windows, a window of its own over the source: moved by its title bar, sized by its corner. */
