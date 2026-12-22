@@ -26,17 +26,23 @@ permalink: /leaf/
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     <script>
-      /* The look: Leaf's Theme and Colors choices, kept for the next visit and set before the first paint. */
+      /* The look: Leaf's Theme and Colors choices and where its divider stands, kept for the next visit and set before the first paint. */
       const system = matchMedia("(prefers-color-scheme: dark)");
-      const look = { theme: "system", colors: "paper" };
+      const look = { theme: "system", colors: "paper", share: 0.5 };
       try {
         Object.assign(look, JSON.parse(localStorage.getItem("leaf-look")));
       } catch {}
       const dress = () => {
-        const { dataset } = document.documentElement;
+        const { dataset, style } = document.documentElement;
+        style.setProperty("--share", look.share);
         dataset.theme = look.theme === "system" ? (system.matches ? "dark" : "light") : look.theme;
         if (look.colors === "paper") delete dataset.colors;
         else dataset.colors = look.colors;
+      };
+      const keep = () => {
+        try {
+          localStorage.setItem("leaf-look", JSON.stringify(look));
+        } catch {}
       };
       dress();
       system.addEventListener("change", dress);
@@ -228,7 +234,8 @@ permalink: /leaf/
       .detail {
         position: relative;
         display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        /* The app's least widths: 360 for the source, 320 for the PDF. */
+        grid-template-columns: clamp(360px, var(--share) * 100%, 100% - 320px) minmax(0, 1fr);
         min-height: 0;
       }
       .pane,
@@ -904,7 +911,7 @@ permalink: /leaf/
         display: grid !important;
         overflow: hidden;
       }
-      .moving .pane {
+      :is(.moving, .sizing) .pane {
         scroll-behavior: auto;
       }
       .moving .pill {
@@ -939,13 +946,47 @@ permalink: /leaf/
 
       /* The PDF's side; in Separate Windows, a window of its own over the source: moved by its title bar, sized by its corner. */
       .window {
+        position: relative;
         display: grid;
         background: #fff;
         min-height: 0;
         grid-template-rows: minmax(0, 1fr);
       }
-      .title {
+      .title,
+      .divider {
         display: none;
+      }
+      /* Leaf's divider: nothing at rest, the PDF's edge lit while the pointer is over it or drags it. */
+      [data-now="split"] .divider {
+        --lead: 3px;
+        display: block;
+        position: absolute;
+        z-index: 1;
+        inset: 0 auto 0 calc(-1 * var(--lead));
+        width: calc(var(--lead) + 12px);
+        outline: 0;
+        cursor: col-resize;
+        touch-action: none;
+      }
+      @media (pointer: coarse) {
+        [data-now="split"] .divider {
+          --lead: 12px;
+        }
+      }
+      .divider::after {
+        content: "";
+        position: absolute;
+        inset: 0 auto 0 calc(var(--lead) - 2px);
+        width: 4px;
+      }
+      .divider:is(:hover, :focus-visible)::after {
+        background: color-mix(in srgb, var(--accent) 60%, var(--paper));
+      }
+      .sizing .divider::after {
+        background: var(--accent);
+      }
+      .moving .divider {
+        pointer-events: none;
       }
       [data-now="windows"] .window {
         position: absolute;
@@ -1186,6 +1227,7 @@ Leaf is free and open source, so you can also \href{https://github.com/subhophy/
         </div>
       </div>
       <div class="window">
+        <div class="divider" role="separator" aria-orientation="vertical" aria-label="Divider between source and PDF" tabindex="0"></div>
         <div class="title"><button type="button" aria-label="Close the PDF window"></button><span>leaf.pdf</span></div>
         <div class="pane pdf">
           <main>
@@ -1378,6 +1420,7 @@ Leaf is free and open source, so you can also \href{https://github.com/subhophy/
 
         /* Where the switcher rests: centred in the room between its neighbours, over the first pane
            with space for it and 24px of air on either side, never across the edge between two panes. */
+        let home = 0;
         const place = () => {
           const air = 24;
           const bar = $(".left");
@@ -1388,7 +1431,7 @@ Leaf is free and open source, so you can also \href{https://github.com/subhophy/
             .filter((p) => shown(p) && !p.classList.contains("leaving") && (p !== sheet || current() !== "windows"))
             .map((p) => [Math.max(p.offsetLeft, lead) + air, Math.min(p.offsetLeft + p.offsetWidth, trail) - air]);
           const rooms = free.map(([from, to]) => to - from);
-          const home = Math.max(
+          home = Math.max(
             rooms.findIndex((r) => r >= width),
             0
           );
@@ -1554,6 +1597,63 @@ Leaf is free and open source, so you can also \href{https://github.com/subhophy/
         ["pointerup", "pointercancel"].forEach((type) => title.addEventListener(type, () => (hold = null)));
         $(".title button").addEventListener("click", () => (body.dataset.closed = ""));
 
+        /* The divider: both panes follow it at once, each keeping its reading place, the line under the bar. */
+        const divider = $(".divider");
+        const anchor = (pane, blocks) => {
+          const line = 80;
+          const box = (el) => el.getBoundingClientRect();
+          const at = pane.scrollTop > 0 && blocks.find((el) => box(el).bottom > line);
+          if (!at) return () => {};
+          const { top, height } = box(at);
+          const below = Math.max(top - line, 0);
+          const part = Math.max(line - top, 0) / height;
+          return () => (pane.scrollTop += box(at).top + part * box(at).height - below - line);
+        };
+        const anchors = () => [anchor(panes[0], [...pre.children]), anchor(paper, [...page.children])];
+        const divide = (share, held) => {
+          const was = home;
+          const left = views.getBoundingClientRect().left;
+          document.documentElement.style.setProperty("--share", share);
+          look.share = sheet.offsetLeft / detail.clientWidth;
+          divider.ariaValueNow = Math.round(look.share * 100);
+          held.forEach((restore) => restore());
+          place();
+          if (home === was || still.matches) return;
+          views.getAnimations().forEach((a) => a.cancel());
+          const off = left - views.getBoundingClientRect().left;
+          views.animate(
+            spring.map((k) => ({ transform: `translateX(${off * k}px)` })),
+            450
+          );
+        };
+        let pull = null;
+        const release = () => {
+          if (!pull) return;
+          pull = null;
+          body.classList.remove("sizing");
+          dress();
+          keep();
+        };
+        divider.addEventListener("pointerdown", (e) => {
+          if (e.button) return;
+          e.preventDefault();
+          divider.setPointerCapture(e.pointerId);
+          pull = { grip: e.clientX - sheet.offsetLeft, held: anchors() };
+          body.classList.add("sizing");
+        });
+        divider.addEventListener("pointermove", (e) => pull && divide((e.clientX - pull.grip) / detail.clientWidth, pull.held));
+        ["pointerup", "pointercancel"].forEach((type) => divider.addEventListener(type, release));
+        divider.addEventListener("keydown", (e) => {
+          const step = { ArrowLeft: -0.02, ArrowRight: 0.02 }[e.key];
+          if (!step || pull) return;
+          e.preventDefault();
+          pull = { held: anchors() };
+          body.classList.add("sizing");
+          divide(look.share + step, pull.held);
+          release();
+        });
+        divider.ariaValueNow = Math.round(look.share * 100);
+
         const awake = () => body.toggleAttribute("data-idle", !document.hasFocus());
         addEventListener("focus", awake);
         addEventListener("blur", awake);
@@ -1624,9 +1724,7 @@ Leaf is free and open source, so you can also \href{https://github.com/subhophy/
           i.addEventListener("change", () => {
             look[i.name] = i.value;
             dress();
-            try {
-              localStorage.setItem("leaf-look", JSON.stringify(look));
-            } catch {}
+            keep();
           });
         });
         addEventListener("pointerdown", (e) => chooser.contains(e.target) || (chooser.open = false));
