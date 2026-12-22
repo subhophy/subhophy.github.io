@@ -681,10 +681,15 @@ permalink: /leaf/
         --command: #2b528b;
         --selection: #f8ecb3;
       }
+      /* The page zooms with its pane, as in the app, so its lines break alike at either width. */
+      .pdf {
+        scrollbar-gutter: stable;
+        container-type: inline-size;
+      }
       main {
         max-width: 34em;
         margin: 0 auto;
-        padding: clamp(88px, 15vh, 150px) 28px 72px;
+        padding: clamp(88px, 15vh, 150px) 1.65em 72px;
         font:
           17px/1.42 "LM",
           "Latin Modern Roman",
@@ -692,6 +697,11 @@ permalink: /leaf/
           Georgia,
           serif;
         text-wrap: pretty;
+      }
+      @media (min-width: 721px) {
+        main {
+          font-size: clamp(15px, calc((100cqw - 12px) / 34), 17px);
+        }
       }
       main h1 {
         margin: 0;
@@ -849,13 +859,33 @@ permalink: /leaf/
       .detail {
         overflow: hidden;
       }
-      /* A pane on its way out slides over the one that stays. */
+      /* On the way from one view to another (see change()): what goes holds its place, under the PDF. */
       .leaving {
-        position: absolute;
-        z-index: 1;
+        position: fixed;
+        z-index: 0;
         top: 0;
         bottom: 0;
+        display: block !important;
+      }
+      nav.leaving {
+        z-index: 1;
+      }
+      .window.sweeping {
+        position: fixed;
+        z-index: 1;
+        inset: 0;
         display: grid !important;
+        overflow: hidden;
+      }
+      .moving .pane {
+        scroll-behavior: auto;
+      }
+      .moving .pill {
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+      }
+      .detail {
+        background: var(--grain) 0 0 / 256px;
       }
 
       /* The PDF's side; in Separate Windows, a window of its own over the source: moved by its title bar, sized by its corner. */
@@ -1290,51 +1320,92 @@ Leaf is free and open source. \href{https://github.com/subhophy/leaf#build-and-r
         };
 
         /* What moves glides there on Leaf's spring: critically damped, no bounce, at rest in 0.45s. */
-        const spring = Array.from({ length: 28 }, (_, i) => (1 + (9.23 * i) / 27) * Math.exp((-9.23 * i) / 27));
-        const glide = (el, from, to = 0) =>
-          el.animate(
-            spring.map((k) => ({ transform: `translateX(${to + (from - to) * k}px)` })),
-            { duration: 450 }
-          );
-        const gone = (el) => {
-          el.getAnimations().forEach((a) => a.cancel());
-          el.classList.remove("leaving");
-          el.removeAttribute("style");
-        };
-        const change = (apply) => {
-          const moving = [views, $(".left"), $("nav"), ...panes];
-          const before = moving.map((el) => shown(el) && el.getBoundingClientRect());
-          const stage = detail.getBoundingClientRect();
-          const floated = body.dataset.now === "windows";
-          moving.forEach((el) => {
+        const decay = (x) => (1 + x) * Math.exp(-x);
+        const spring = Array.from({ length: 28 }, (_, i) => (decay((9.23 * i) / 27) - decay(9.23)) / (1 - decay(9.23)));
+        const nav = $("nav");
+        const paper = $(".pdf");
+        let run = 0;
+        let rescroll = null;
+        const settle = () => {
+          [views, nav, $(".name"), ...panes, page].forEach((el) => {
             el.getAnimations().forEach((a) => a.cancel());
-            if (el.classList.contains("leaving")) gone(el);
+            if (el.classList.contains("leaving")) el.removeAttribute("style");
+            el.classList.remove("leaving", "sweeping");
           });
+          page.style.transformOrigin = "";
+          body.classList.remove("moving");
+          if (rescroll !== null) paper.scrollTop = rescroll;
+          rescroll = null;
+        };
+        /* One motion for all of it: the PDF's edge sweeps over the editor and the sidebar, which hold
+           still, while the page keeps to the middle of its pane and zooms with it. The page is laid
+           out once, at full width, and only transforms move, so nothing re-wraps on the way. */
+        const change = (apply) => {
+          const rect = (el) => shown(el) && el.getBoundingClientRect();
+          const was = body.dataset.now;
+          const sides = [nav, panes[0]];
+          const gliders = [views, $(".name")];
+          const old = new Map([...sides, ...gliders].map((el) => [el, rect(el)]));
+          const pose = () => {
+            const box = body.dataset.now !== "windows" && rect(sheet);
+            const text = box && page.getBoundingClientRect();
+            return box && { edge: box.left, middle: text.left + text.width / 2, width: text.width };
+          };
+          const from = pose();
+          run++;
+          settle();
+          const scroll = paper.scrollTop;
+          const size = () => parseFloat(getComputedStyle(page).fontSize);
+          const sizeWas = from && size();
           apply();
           place();
           if (still.matches) return;
-          const now = detail.getBoundingClientRect();
-          moving.forEach((el, i) => {
-            const was = before[i];
-            const side = el === panes[1] ? 1 : -1;
-            const pane = panes.includes(el);
-            if (el === sheet && current() === "windows") {
-              if (shown(el)) el.animate([{ opacity: 0, transform: "scale(0.96)" }, {}], { duration: 220, easing: "ease-out" });
-              return;
-            }
-            if (el === sheet && floated && !shown(el)) return;
+          const now = body.dataset.now;
+          const swept = was !== now && (was === "pdf" || now === "pdf");
+          const moves = [];
+          const ride = (el, frame) => moves.push(el.animate(spring.map(frame), { duration: 450, fill: "forwards" }));
+          const glideFrom = (el, off) => Math.abs(off) > 1 && ride(el, (k) => ({ transform: `translateX(${off * k}px)` }));
+          for (const el of gliders) if (old.get(el) && shown(el)) glideFrom(el, old.get(el).left - el.getBoundingClientRect().left);
+          for (const el of sides) {
+            const before = old.get(el);
             if (shown(el)) {
-              const off = was ? was.left - el.getBoundingClientRect().left : pane || el.matches("nav") ? side * el.offsetWidth : 0;
-              if (Math.abs(off) > 1) glide(el, off);
-            } else if (pane && was) {
-              const left = was.left - stage.left + (stage.left - now.left);
-              Object.assign(el.style, { left: `${left}px`, width: `${was.width}px` });
+              if (!swept) glideFrom(el, before ? before.left - el.getBoundingClientRect().left : -el.offsetWidth);
+            } else if (before) {
               el.classList.add("leaving");
-              const exit = glide(el, 0, side * was.width);
-              exit.effect.updateTiming({ fill: "forwards" });
-              exit.onfinish = () => gone(el);
+              Object.assign(el.style, { left: `${before.left}px`, width: `${before.width}px` });
+              if (!swept) ride(el, (k) => ({ transform: `translateX(${-before.width * (1 - k)}px)` }));
             }
-          });
+          }
+          const to = pose();
+          if (now === "windows") {
+            if (shown(sheet)) sheet.animate([{ opacity: 0, transform: "scale(0.96)" }, {}], { duration: 220, easing: "ease-out" });
+          } else if ((from || to) && !(from && to && Math.abs(from.edge - to.edge) < 1)) {
+            const sizeEnd = to && size();
+            sheet.classList.add("sweeping");
+            const full = page.getBoundingClientRect();
+            const middle = full.left + full.width / 2;
+            const top = parseFloat(getComputedStyle(page).paddingTop);
+            /* The same line stays at the top of the window at either size. */
+            const zoomed = (y, ratio) => (y > top ? top + (y - top) * ratio : y);
+            const wide = size();
+            const y = zoomed(scroll, sizeWas ? wide / sizeWas : 1);
+            paper.scrollTop = y;
+            if (to) rescroll = zoomed(y, sizeEnd / wide);
+            page.style.transformOrigin = `50% ${Math.max(y, top)}px`;
+            const away = { edge: innerWidth, middle: innerWidth + middle / 2, width: full.width };
+            const a = from || away;
+            const b = to || away;
+            const at = (key, k) => b[key] + (a[key] - b[key]) * k;
+            ride(sheet, (k) => ({ transform: `translateX(${at("edge", k)}px)` }));
+            ride(page, (k) => ({ transform: `translateX(${at("middle", k) - at("edge", k) - middle}px) scale(${at("width", k) / full.width})` }));
+          }
+          if (!moves.length) return settle();
+          body.classList.add("moving");
+          const mine = run;
+          Promise.all(moves.map((m) => m.finished)).then(
+            () => mine === run && settle(),
+            () => {}
+          );
         };
 
         const mark = () => {
@@ -1433,7 +1504,7 @@ Leaf is free and open source. \href{https://github.com/subhophy/leaf#build-and-r
           mark();
           place();
         });
-        const sizes = new ResizeObserver(place);
+        const sizes = new ResizeObserver(() => body.classList.contains("moving") || place());
         [detail, $(".left"), $(".right")].forEach((el) => sizes.observe(el));
         area.addEventListener("input", () => {
           paint();
