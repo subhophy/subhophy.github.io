@@ -750,7 +750,7 @@ permalink: /leaf/
         font-size: 0.7em;
         line-height: 0;
       }
-      .fbox a {
+      .colorbox a {
         display: inline-block;
         margin-top: 0.3em;
         padding: 0.45em 1.1em;
@@ -758,7 +758,7 @@ permalink: /leaf/
         background: var(--page-accent);
         color: #fff;
       }
-      .fbox a:hover {
+      .colorbox a:hover {
         background: color-mix(in srgb, var(--page-accent) 88%, #000);
         text-decoration: none;
       }
@@ -1125,6 +1125,7 @@ permalink: /leaf/
           <textarea aria-label="LaTeX source of this page" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off">
 % This page is its own source. Edit it, then press ▶.
 \documentclass{article}
+\usepackage{xcolor}
 \usepackage[colorlinks]{hyperref}
 \title{Leaf}
 \author{\href{https://subhophy.github.io}{Subhobrata Chatterjee}}
@@ -1134,7 +1135,7 @@ permalink: /leaf/
 
 Leaf is a quiet \LaTeX{} editor for the Mac. It works offline and keeps your Overleaf projects in sync.
 
-\fbox{\href{https://github.com/subhophy/leaf/releases/latest/download/Leaf.zip}{Download Leaf for Mac}}
+\colorbox{blue}{\href{https://github.com/subhophy/leaf/releases/latest/download/Leaf.zip}{\color{white}Download Leaf for Mac}}
 
 \section{Write anywhere}
 A project is a folder on your Mac. If $L$ is what each file holds now and $B$ what it held at the last sync, Leaf has only
@@ -1169,7 +1170,7 @@ Leaf is free and open source, so you can also \href{https://github.com/subhophy/
             <p class="author"><a href="https://subhophy.github.io">Subhobrata Chatterjee</a></p>
             <p>Leaf is a quiet LaTeX editor for the Mac. It works offline and keeps your Overleaf projects in sync.</p>
             <p>
-              <span class="fbox"><a href="https://github.com/subhophy/leaf/releases/latest/download/Leaf.zip">Download Leaf for Mac</a></span>
+              <span class="colorbox"><a href="https://github.com/subhophy/leaf/releases/latest/download/Leaf.zip">Download Leaf for Mac</a></span>
             </p>
             <h2>Write anywhere</h2>
             <p>
@@ -1287,11 +1288,12 @@ Leaf is free and open source, so you can also \href{https://github.com/subhophy/
                 .replace(/``/g, "“")
                 .replace(/''/g, "”")
                 .replace(/'/g, "’");
+              html = html.replace(/\\color\{(\w+)\}([^{}]*)/g, '<span style="color: $1">$2</span>');
               html = html.replace(/\\href\{(https?:[^{}]*)\}\{([^{}]*)\}/g, '<a href="$1">$2</a>');
               return html
                 .replace(/\\(?:emph|textit)\{([^{}]*)\}/g, "<i>$1</i>")
                 .replace(/\\textbf\{([^{}]*)\}/g, "<b>$1</b>")
-                .replace(/\\fbox\{([^{}]*)\}/g, '<span class="fbox">$1</span>');
+                .replace(/\\colorbox\{[^{}]*\}\{([^{}]*)\}/g, '<span class="colorbox">$1</span>');
             })
             .join("");
         const typeset = () => {
