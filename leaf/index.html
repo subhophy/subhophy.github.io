@@ -8,10 +8,10 @@ permalink: /leaf/
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Leaf: a quiet LaTeX editor for the Mac</title>
+    <title>Leaf: a LaTeX editor for the Mac</title>
     <meta
       name="description"
-      content="A native macOS LaTeX editor that works offline and keeps your Overleaf projects in sync. Free and open source."
+      content="A LaTeX editor for the Mac that works offline and keeps your Overleaf projects in sync. It is free and open source."
     />
     <link rel="canonical" href="{{ '/leaf/' | absolute_url }}" />
     <link rel="icon" type="image/png" href="{{ '/assets/leaf/favicon.png' | relative_url }}" />
@@ -20,7 +20,7 @@ permalink: /leaf/
     <meta property="og:type" content="website" />
     <meta property="og:url" content="{{ '/leaf/' | absolute_url }}" />
     <meta property="og:title" content="Leaf" />
-    <meta property="og:description" content="A quiet LaTeX editor for the Mac" />
+    <meta property="og:description" content="A LaTeX editor for the Mac that works offline and syncs with Overleaf" />
     <meta property="og:image" content="{{ '/assets/leaf/card.jpg' | absolute_url }}" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
@@ -1276,33 +1276,33 @@ permalink: /leaf/
 \begin{document}
 \maketitle
 
-Leaf is a quiet \LaTeX{} editor for the Mac. It works offline and keeps your Overleaf projects in sync.
+Leaf is a \LaTeX{} editor for the Mac. It works offline and keeps your Overleaf projects in sync.
 
 \colorbox{blue}{\href{https://github.com/subhophy/leaf/releases/latest/download/Leaf.zip}{\color{white}Download Leaf for Mac}}
 
 \section{Write anywhere}
-A project is a folder on your Mac. If $L$ is what each file holds now and $B$ what it held at the last sync, Leaf has only
+A Leaf project is just a folder on your Mac, so you can keep writing without any internet. Let $L(p)$ be what a file $p$ holds now and $B(p)$ what it held at the last sync. Once you are back online, the files that Leaf has to send to Overleaf are just
 \begin{equation}
-  \{\, p : L(p) \neq B(p) \,\}
+  \{\, p : L(p) \neq B(p) \,\}.
 \end{equation}
-to send when you are back online. Changes to different lines are merged. Where both sides changed the same lines, you choose what to keep.
+What if the same file has also changed on Overleaf? If the changes are on different lines, Leaf simply merges them. If they are on the same lines, it asks you what to keep.
 
 \section{Write together}
-While you are online, the file you have open is live. You and others who have the project open on Overleaf see each other's changes as you type.
+When you are online, the file you have open is live. This means that you and anyone else who has the project open on Overleaf can see each other's changes as you type.
 
 \section{Jump to the line}
 % It works here too.
-⌘-click the source or the page to land on the matching line in the other.
+The source and the PDF are tied together. If you ⌘-click on something in one, you land on the matching line in the other.
 
 \section{Fix errors in place}
-Errors are marked where \TeX{} stopped, with its explanation and a fix where one is clear.
+Errors show up right where \TeX{} stopped, along with an explanation of what went wrong. If there is a clear fix, Leaf also suggests it.
 
 \section{Install Leaf}
-Unzip the download and drag Leaf to Applications. It runs on Macs with Apple silicon or Intel, on macOS~14 or later, and typesets with a \TeX{} distribution such as \href{https://tug.org/mactex/}{MacTeX}.
+Unzip the download and drag Leaf to your Applications folder. You need a Mac (Apple silicon or Intel) with macOS~14 or later, and also a \TeX{} distribution such as \href{https://tug.org/mactex/}{MacTeX} for typesetting.
 
-\textbf{Opening it the first time.} Leaf is not notarized by Apple, so macOS blocks it once. Open Leaf and dismiss the warning. Then, in System Settings, under Privacy \& Security, scroll down to Security and click \emph{Open Anyway}, which asks for your password.
+\textbf{Opening it for the first time.} Leaf is not notarized by Apple, and hence macOS blocks it at first. To get around this, open Leaf once and dismiss the warning. Then go to System Settings, and under Privacy \& Security scroll down to Security and click \emph{Open Anyway}. It will ask for your password.
 
-Leaf is free and open source, so you can also \href{https://github.com/subhophy/leaf#build-and-run}{build it from source}. It is an independent project, not affiliated with Overleaf.
+Leaf is free and open source, so you can also \href{https://github.com/subhophy/leaf#build-and-run}{build it from source}. It is an independent project and is not affiliated with Overleaf.
 
 \end{document}
 </textarea>
@@ -1315,37 +1315,40 @@ Leaf is free and open source, so you can also \href{https://github.com/subhophy/
           <main>
             <h1>Leaf</h1>
             <p class="author"><a href="https://subhophy.github.io">Subhobrata Chatterjee</a></p>
-            <p>Leaf is a quiet LaTeX editor for the Mac. It works offline and keeps your Overleaf projects in sync.</p>
+            <p>Leaf is a LaTeX editor for the Mac. It works offline and keeps your Overleaf projects in sync.</p>
             <p>
               <span class="colorbox"><a href="https://github.com/subhophy/leaf/releases/latest/download/Leaf.zip">Download Leaf for Mac</a></span>
             </p>
             <h2>Write anywhere</h2>
             <p>
-              A project is a folder on your Mac. Offline edits are sent when you are back online. Changes to different lines are merged. Where both
-              sides changed the same lines, you choose what to keep.
+              A Leaf project is just a folder on your Mac, so you can keep writing without any internet. Once you are back online, Leaf sends the
+              files that have changed to Overleaf. What if the same file has also changed on Overleaf? If the changes are on different lines, Leaf
+              simply merges them. If they are on the same lines, it asks you what to keep.
             </p>
             <h2>Write together</h2>
             <p>
-              While you are online, the file you have open is live. You and others who have the project open on Overleaf see each other's changes as
-              you type.
+              When you are online, the file you have open is live. This means that you and anyone else who has the project open on Overleaf can see
+              each other's changes as you type.
             </p>
             <h2>Jump to the line</h2>
-            <p>⌘-click the source or the page to land on the matching line in the other.</p>
+            <p>The source and the PDF are tied together. If you ⌘-click on something in one, you land on the matching line in the other.</p>
             <h2>Fix errors in place</h2>
-            <p>Errors are marked where TeX stopped, with its explanation and a fix where one is clear.</p>
+            <p>
+              Errors show up right where TeX stopped, along with an explanation of what went wrong. If there is a clear fix, Leaf also suggests it.
+            </p>
             <h2>Install Leaf</h2>
             <p>
-              Unzip the download and drag Leaf to Applications. It runs on Macs with Apple silicon or Intel, on macOS 14 or later, and typesets with a
-              TeX distribution such as
-              <a href="https://tug.org/mactex/">MacTeX</a>.
+              Unzip the download and drag Leaf to your Applications folder. You need a Mac (Apple silicon or Intel) with macOS 14 or later, and also a
+              TeX distribution such as <a href="https://tug.org/mactex/">MacTeX</a> for typesetting.
             </p>
             <p>
-              <b>Opening it the first time.</b> Leaf is not notarized by Apple, so macOS blocks it once. Open Leaf and dismiss the warning. Then, in
-              System Settings, under Privacy &amp; Security, scroll down to Security and click <i>Open Anyway</i>, which asks for your password.
+              <b>Opening it for the first time.</b> Leaf is not notarized by Apple, and hence macOS blocks it at first. To get around this, open Leaf
+              once and dismiss the warning. Then go to System Settings, and under Privacy &amp; Security scroll down to Security and click
+              <i>Open Anyway</i>. It will ask for your password.
             </p>
             <p>
               Leaf is free and open source, so you can also <a href="https://github.com/subhophy/leaf#build-and-run">build it from source</a>. It is
-              an independent project, not affiliated with Overleaf.
+              an independent project and is not affiliated with Overleaf.
             </p>
           </main>
         </div>
